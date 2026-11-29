@@ -5,7 +5,7 @@ These are the context files referenced by the `CLAUDE.md` file. The eight files 
 Loaded on startup:
 
 - `project-overview.md` - Full project spec including features, data models, tech stack and UI/UX
-- `coding-standards.md` - Code conventions, patterns and rules for the AI to follow, shared by all three repos
+- `coding-standards.md` - Code conventions, patterns and rules for the AI to follow, shared by all four repos
 - `ai-interaction.md` - Workflow and communication guidelines for working with the AI
 - `current-feature.md` - Living document tracking the feature currently being worked on, plus the history of completed ones
 - `monetization.md` - Monetization, pro/free features, subscription details, revenue options

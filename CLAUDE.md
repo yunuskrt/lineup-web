@@ -30,7 +30,7 @@ Read the following to get the full context of the project:
 - @context/theme.md
 - @AGENTS.md
 
-`project-overview.md` is the shared spec and must stay identical in all three repos. When it changes, it changes everywhere.
+`project-overview.md` is the shared spec and must stay identical in all four repos. When it changes, it changes everywhere.
 
 Each repo carries its own `current-feature.md` and the section of `todo.md` that belongs to it.
 
