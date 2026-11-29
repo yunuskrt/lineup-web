@@ -14,6 +14,10 @@ export const STEP_INTRO = 'text-16 text-pretty text-fg-muted';
 // Back and Next, Back first
 export const STEP_ACTIONS = 'flex flex-wrap items-center gap-2 sm:gap-3';
 
+// Pinned while the step is taller than the screen; in place when it fits
+export const STEP_BAR =
+  'sticky bottom-0 z-10 flex flex-col gap-3 border-t-2 border-line bg-surface pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:pt-5 sm:pb-[max(1.25rem,env(safe-area-inset-bottom))]';
+
 // Narrower on phones: Back and Start share a row
 export const STEP_BACK = cn(SECONDARY_BUTTON_LARGE, 'px-4 sm:px-5');
 

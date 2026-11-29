@@ -128,3 +128,4 @@ Not Started
 - Fix Conventions I: game on the template, 23 parts out, use-seconds-left.
 - Fix Conventions J: ui, dev and app pages on the template, no splits.
 - Fix Audit F.1: HEADSHOT_SIZE moved to pitch/styles.ts.
+- Fix Play Steps C: pick to advance, room code on step 1, pinned actions.

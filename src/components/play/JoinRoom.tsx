@@ -18,14 +18,10 @@ import {
   roomCodeInput,
   withRoom,
 } from '@/lib/room-code';
-import {
-  BOARD_SECTION,
-  SECONDARY_BUTTON,
-  TYPE_ROOM_CODE,
-} from '@/styles/classes';
+import { SECONDARY_BUTTON, TYPE_ROOM_CODE } from '@/styles/classes';
 
 type Props = {
-  // The URL's filters, if any; the creator's apply
+  // The URL's filters as a duel, if any; the creator's apply
   filterParams: URLSearchParams | null;
   initialCode: string;
 };
@@ -55,7 +51,7 @@ const JoinRoom = ({ filterParams, initialCode }: Props) => {
     <section
       id={JOIN_ROW_ID}
       aria-labelledby={headingId}
-      className={`scroll-mt-6 ${BOARD_SECTION}`}
+      className="flex scroll-mt-6 flex-col gap-3 pb-2"
     >
       <h3 id={headingId} className="text-16 font-semibold">
         Have a room code?

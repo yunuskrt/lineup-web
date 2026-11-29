@@ -1,4 +1,4 @@
-import React, { useId } from 'react';
+import React, { useId, useRef } from 'react';
 import { Check, Dumbbell, Swords, User } from 'lucide-react';
 import CardIcon from '@/components/play/mode-choice/CardIcon';
 import LockedCard from '@/components/play/mode-choice/LockedCard';
@@ -19,6 +19,8 @@ type Props = {
   practiceAccess: ProAccess;
   // A step heading already names the group
   isLegendHidden?: boolean;
+  // A click, tap, Space or Enter; arrow keys only move the choice
+  onPick?: (option: ModeOption) => void;
 };
 
 const MODES: ModeCard[] = [
@@ -53,12 +55,26 @@ const ModeChoice = ({
   onChange,
   practiceAccess,
   isLegendHidden = false,
+  onPick,
 }: Props) => {
   // One group per instance, as the dev preview has three
   const name = useId();
+  const isArrowKey = useRef(false);
+
+  function pick(next: ModeOption) {
+    if (onPick && !isArrowKey.current) onPick(next);
+    else onChange(next);
+  }
 
   return (
-    <fieldset>
+    <fieldset
+      onKeyDown={(event) => {
+        isArrowKey.current = event.key.startsWith('Arrow');
+      }}
+      onKeyUp={() => {
+        isArrowKey.current = false;
+      }}
+    >
       <legend className={isLegendHidden ? 'sr-only' : `mb-4 ${SECTION_LABEL}`}>
         Mode
       </legend>
@@ -89,7 +105,16 @@ const ModeChoice = ({
                 name={name}
                 value={card.option}
                 checked={isSelected}
-                onChange={() => onChange(card.option)}
+                onChange={() => pick(card.option)}
+                // A checked radio fires no change; its click still picks
+                onClick={
+                  isSelected && onPick ? () => pick(card.option) : undefined
+                }
+                onKeyDown={(event) => {
+                  if (event.key !== 'Enter' || !onPick) return;
+                  event.preventDefault();
+                  onPick(card.option);
+                }}
                 className="sr-only"
               />
               <span className="flex items-start justify-between gap-3">

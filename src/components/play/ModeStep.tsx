@@ -3,6 +3,7 @@ import JoinRoom from '@/components/play/JoinRoom';
 import ModeChoice from '@/components/play/ModeChoice';
 import {
   STEP_ACTIONS,
+  STEP_BAR,
   STEP_HEADING,
   STEP_NEXT,
 } from '@/components/play/styles';
@@ -14,10 +15,12 @@ type Props = {
   headingRef: RefObject<HTMLHeadingElement | null>;
   option: ModeOption | null;
   onChange: (option: ModeOption) => void;
+  // A deliberate pick, which moves on to the filters
+  onPick: (option: ModeOption) => void;
   practiceAccess: ProAccess;
   // The solo runs-left or cap line
   allowance: ReactNode;
-  filterParams: URLSearchParams | null;
+  joinParams: URLSearchParams | null;
   initialCode: string;
   onNext: () => void;
   nextRef: RefObject<HTMLButtonElement | null>;
@@ -27,9 +30,10 @@ const ModeStep = ({
   headingRef,
   option,
   onChange,
+  onPick,
   practiceAccess,
   allowance,
-  filterParams,
+  joinParams,
   initialCode,
   onNext,
   nextRef,
@@ -45,19 +49,18 @@ const ModeStep = ({
         >
           Choose a mode
         </h2>
+        {/* Joining skips filters: the creator's set applies */}
+        <JoinRoom filterParams={joinParams} initialCode={initialCode} />
         <ModeChoice
           option={option}
           onChange={onChange}
+          onPick={onPick}
           practiceAccess={practiceAccess}
           isLegendHidden
         />
         {allowance}
       </section>
-      {/* Joining skips filters: the creator's set applies */}
-      {option === 'duel' ? (
-        <JoinRoom filterParams={filterParams} initialCode={initialCode} />
-      ) : null}
-      <div className={BOARD_SECTION}>
+      <div className={STEP_BAR}>
         <div className={STEP_ACTIONS}>
           <button
             ref={nextRef}

@@ -3,6 +3,7 @@ import FilterPanel from '@/components/play/FilterPanel';
 import FilterSkeleton from '@/components/play/FilterSkeleton';
 import {
   STEP_ACTIONS,
+  STEP_BAR,
   STEP_NEXT,
   STEP_BACK,
   STEP_HEADING,
@@ -65,7 +66,7 @@ const FiltersStep = ({
           <FilterSkeleton />
         )}
       </section>
-      <div className={BOARD_SECTION}>
+      <div className={STEP_BAR}>
         <div className={STEP_ACTIONS}>
           <button type="button" onClick={onBack} className={STEP_BACK}>
             Back

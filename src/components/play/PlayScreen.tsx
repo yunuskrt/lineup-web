@@ -122,6 +122,23 @@ const PlayScreen = ({}: Props) => {
     replaceQuery(queryFor(step, next));
   }
 
+  // Step 1 keeps the pick, so Back returns to it selected
+  function pickOption(next: ModeOption) {
+    // A capped Solo stays, to show the cap line and Play a duel
+    const isStaying = next === 'solo' && isSoloCapped(allowance.data ?? null);
+    // Committed before the push, so the URL sync can't overwrite it
+    flushSync(() => {
+      changeOption(next);
+      if (!isStaying) setHasSeenFilters(true);
+    });
+    if (isStaying) return;
+    window.history.pushState(
+      null,
+      '',
+      withQuery(window.location.pathname, queryFor('filters', next)),
+    );
+  }
+
   function changeFilters(next: Filters) {
     if (!options.data) return;
     setEdited(next);
@@ -163,9 +180,10 @@ const PlayScreen = ({}: Props) => {
           nextRef={nextRef}
           option={option}
           onChange={changeOption}
+          onPick={pickOption}
           practiceAccess={practiceAccess}
           allowance={allowanceNote}
-          filterParams={filterParams}
+          joinParams={filterParams && withModeOption(filterParams, 'duel')}
           initialCode={joinCodeFrom(params)}
           onNext={() => goTo('filters')}
         />

@@ -3,7 +3,7 @@ import Link from 'next/link';
 import CreateRoom from '@/components/play/CreateRoom';
 import PlayStart from '@/components/play/PlayStart';
 import PlaySummary from '@/components/play/PlaySummary';
-import { STEP_BACK, STEP_HEADING } from '@/components/play/styles';
+import { STEP_BACK, STEP_BAR, STEP_HEADING } from '@/components/play/styles';
 import type { QuitDialogCopy } from '@/components/game/QuitDialog';
 import { ARCHIVE_PATH } from '@/lib/archive';
 import type { PlayStep } from '@/lib/play-steps';
@@ -63,8 +63,16 @@ const StartStep = ({
           options={options}
           onEdit={onGo}
         />
+        {mode === 'solo' && !isCapped ? (
+          <p className="text-14 text-fg-muted">
+            Or pick the exact match from{' '}
+            <Link href={ARCHIVE_PATH} className={TEXT_LINK}>
+              the archive
+            </Link>
+          </p>
+        ) : null}
       </section>
-      <div className={BOARD_SECTION}>
+      <div className={STEP_BAR}>
         <PlayStart
           ref={startRef}
           mode={mode}
@@ -84,17 +92,9 @@ const StartStep = ({
           }
         >
           {allowance}
-          {mode === 'solo' && !isCapped ? (
-            <p className="text-14 text-fg-muted">
-              Or pick the exact match from{' '}
-              <Link href={ARCHIVE_PATH} className={TEXT_LINK}>
-                the archive
-              </Link>
-            </p>
-          ) : null}
         </PlayStart>
+        {mode === 'duel' ? <CreateRoom filterParams={filterParams} /> : null}
       </div>
-      {mode === 'duel' ? <CreateRoom filterParams={filterParams} /> : null}
     </>
   );
 };
