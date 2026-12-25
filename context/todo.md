@@ -10,7 +10,7 @@ This todo file is for developer-side use. It is also only generated for the web 
 
 **Cross-repo dependencies** are marked `→ needs <ID>`. Phases W01–W26 have none: the entire web app is built against a mock API adapter before the backend exists. W27 onward is the wiring, and cannot start until the named backend phases are done.
 
-**Backend order changed:** gameplay first on the seeded mock data (B25–B43), real data later via a separate scraper repo. W29–W32 wire up against the mock fixtures in the database, and real matches arrive later with no web change. The live backend order is in `lineup-backend/context/todo.md`; Part 2 below is the original copy.
+**Real data is done:** `lineup-scraper` built B15–B22 and loads its output into Neon. The live backend order is in `lineup-backend/context/todo.md`; Part 2 below is a copy.
 
 ---
 
@@ -49,67 +49,73 @@ This todo file is for developer-side use. It is also only generated for the web 
 - [x] **Phase W30 — Socket Client**: Real Socket.IO connection, protocol version and reconnect handling. → needs B36
 - [x] **Phase W31 — Duel Wiring**: Browser vs browser duel, end to end on real server events. → needs B41
 - [ ] **Phase W33 — Observability**: Sentry, error boundaries and gameplay analytics events.
-- [ ] **Phase W34 — E2E Suite**: Playwright flows including a two-browser-context duel. → needs B45
-- [ ] **Phase W35 — Deployment**: Vercel, environment config and the shared parent domain. → needs B45
+- [ ] **Phase W33b — Launch Basics**: Password reset and account deletion screens, privacy page, credits, favicon and link preview image. → needs B44b
+- [ ] **Phase W35 — Deployment**: Vercel, shared parent domain, and a production build that refuses mock mode. → needs B45
+- [ ] **Phase W34 — E2E Suite**: Playwright flows on staging, including a two-browser-context duel. → needs B45, W35
 
 ---
 
 ## Part 2 — Backend (NestJS) **All Disabled To Modify**
 
-- [ ] **Phase B01 — Repo & Scaffold**: NestJS, strict TS, eslint and prettier, `bodyParser: false` at bootstrap.
-- [ ] **Phase B02 — Config Module**: Zod-validated environment schema parsed at boot, failing fast on gaps.
-- [ ] **Phase B03 — Contract & OpenAPI**: Zod schema conventions, `PROTOCOL_VERSION`, Swagger doc at a fixed path.
-- [ ] **Phase B04 — Prisma & Neon**: Prisma 7 with the Neon adapter, `PrismaService`, migration workflow.
-- [ ] **Phase B05 — Club & Competition Schema**: competitions, seasons, clubs and club_aliases with migration.
-- [ ] **Phase B06 — Player & Alias Schema**: players and player_aliases, plus `pg_trgm` and `unaccent`.
-- [ ] **Phase B07 — Match & Lineup Schema**: matches, match_teams, match_events and lineups with migration.
-- [ ] **Phase B08 — Scoring & Session Schema**: memorability_scores, game_sessions, game_rounds, guesses, stats.
-- [ ] **Phase B09 — Seed Script**: Idempotent seed loading the web mock fixtures into a Neon dev branch.
-- [ ] **Phase B10 — Auth Module**: Better Auth in NestJS with email/password, Google and Apple providers.
-- [ ] **Phase B11 — Guest & Linking**: Anonymous plugin, trusted-provider linking, email verification.
-- [ ] **Phase B12 — Guards & JWT**: Route guards, session resolution and JWT issuance for the gateway.
-- [ ] **Phase B13 — CORS & Cookies**: Credentialed CORS, parent-domain cookie scope, bearer for mobile.
-- [ ] **Phase B14 — Users Module**: Profile, stats and guest-upgrade endpoints over the users schema.
-- [ ] **Phase B15 — Ingestion Harness**: Rerunnable runner with provider client, disk cache and rate limits.
-- [ ] **Phase B16 — Match Metadata Ingest**: Fixtures, scores, dates and competitions across 2000–2026.
-- [ ] **Phase B17 — Entity Resolution**: Normalize and dedupe clubs and players, then build base alias sets.
-- [ ] **Phase B18 — Cultural Footprint Signal**: Wikipedia and Wikidata article, pageview and nickname signals.
-- [ ] **Phase B19 — Memorability Engine**: Signal scoring with era-bucket normalization, pure and unit tested.
-- [ ] **Phase B20 — Lineup Ingest**: Pull full starting XIs for the shortlisted matches only.
-- [ ] **Phase B21 — Guessability Gate**: Hard filter requiring all 11 starters to resolve with alias sets.
-- [ ] **Phase B22 — Pool QA Report**: Script reporting pool size and coverage gaps per league, era and club.
-- [ ] **Phase B23 — Storage Module**: Bucket client behind an interface; Postgres holds keys, never binaries.
-- [ ] **Phase B24 — Image Ingest**: Player and crest images with licence checks and attribution recorded.
-- [ ] **Phase B25 — Match Selector**: Stratified sampling across league, era and club for filtered retrieval.
-- [ ] **Phase B26 — Indexes & Performance**: Index the alias, match and lineup hot paths; measure trigram cost.
-- [ ] **Phase B27 — Name Normalization**: Unicode pipeline in `game/` with Turkish and diacritic handling.
-- [ ] **Phase B28 — Alias Matching**: Exact and fuzzy resolution with a tuned threshold, fully unit tested.
-- [ ] **Phase B29 — Squad Collision Rules**: Resolve ambiguous bare surnames within the current XI only.
-- [ ] **Phase B30 — Rules Engine**: Lives, turn order and round resolution state machine, pure and tested.
-- [ ] **Phase B31 — Server Timer Model**: Server-owned 15s rounds with timestamps and a fixed grace window.
-- [ ] **Phase B32 — Team Side Selection**: Server-weighted home/away pick by guessability and star power.
-- [ ] **Phase B33 — Solo Endpoints**: Start, guess and end-run REST endpoints validating server-side only.
-- [ ] **Phase B34 — Solo Persistence**: Persist sessions, rounds, guesses and the derived per-user stats.
-- [ ] **Phase B35 — REST Rate Limiting**: Throttler on guess and auth routes with an explained lockout.
-- [ ] **Phase B36 — Socket Gateway**: Socket.IO gateway with a JWT handshake and protocol version gate.
-- [ ] **Phase B37 — FIFO Matchmaking**: In-memory queue pairing the first two waiting clients into a room.
-- [ ] **Phase B38 — Duel Orchestration**: Filter coin flip, squad resolution and the alternating round loop.
-- [ ] **Phase B39 — Duel Events**: Typed emit and ack payloads for every state the duel screen can be in.
-- [ ] **Phase B40 — Disconnect Handling**: 20s reconnect window, running clock, forfeit and result routing.
-- [ ] **Phase B41 — Duel Persistence**: Write duel sessions, rounds, guesses and results from the gateway.
-- [ ] **Phase B42 — Socket Rate Limiting**: Per-connection guess throttling outside the HTTP pipeline.
-- [ ] **Phase B43 — Duel Integration Harness**: Two simulated clients covering win, loss, draw and forfeit.
+Copied from `lineup-backend/context/todo.md` on 2026-12-26. That file is the live one.
+
+- [x] **Phase B01 — Repo & Scaffold**: NestJS, strict TS, eslint and prettier, `bodyParser: false` at bootstrap.
+- [x] **Phase B02 — Config Module**: Zod-validated environment schema parsed at boot, failing fast on gaps.
+- [x] **Phase B03 — Contract & OpenAPI**: Zod schema conventions, `PROTOCOL_VERSION`, Swagger doc at a fixed path.
+- [x] **Phase B04 — Prisma & Neon**: Prisma 7 with the Neon adapter, `PrismaService`, migration workflow.
+- [x] **Phase B05 — Club & Competition Schema**: competitions, seasons, clubs and club_aliases with migration.
+- [x] **Phase B06 — Player & Alias Schema**: players and player_aliases, plus `pg_trgm` and `unaccent`.
+- [x] **Phase B07 — Match & Lineup Schema**: matches, match_teams, match_events and lineups with migration.
+- [x] **Phase B08 — Scoring & Session Schema**: memorability_scores, game_sessions, game_rounds, guesses, stats.
+- [x] **Phase B09 — Seed Script**: Idempotent seed loading the web mock fixtures into a Neon dev branch.
+- [x] **Phase B10 — Auth Module**: Better Auth in NestJS with email/password sign-up and sign-in.
+- [x] **Phase B11 — Guest & Linking**: Anonymous plugin, guest-to-account linking, email verification.
+- [x] **Phase B12 — Guards & JWT**: Route guards, session resolution and JWT issuance for the gateway.
+- [x] **Phase B13 — CORS & Cookies**: Credentialed CORS, parent-domain cookie scope, bearer for mobile.
+- [x] **Phase B14 — Users Module**: Profile, stats and guest-upgrade endpoints over the users schema.
+- [x] **Phase B25 — Match Selector**: Stratified sampling across league, era and club for filtered retrieval.
+- [x] **Phase B25b — Catalog Endpoint**: Filter options (competitions, clubs, era range) from the pool.
+- [x] **Phase B27 — Name Normalization**: Unicode pipeline in `game/` with Turkish and diacritic handling.
+- [x] **Phase B28 — Alias Matching**: Exact and fuzzy resolution with a tuned threshold, fully unit tested.
+- [x] **Phase B29 — Squad Collision Rules**: Resolve ambiguous bare surnames within the current XI only.
+- [x] **Phase B30 — Rules Engine**: Lives, turn order and round resolution state machine, pure and tested.
+- [x] **Phase B31 — Server Timer Model**: Server-owned 15s rounds with timestamps and a fixed grace window.
+- [x] **Phase B32 — Team Side Selection**: Server-weighted home/away pick by guessability and star power.
+- [x] **Phase B33 — Solo Endpoints**: Start, guess and end-run REST endpoints validating server-side only.
+- [x] **Phase B34 — Solo Persistence**: Persist sessions, rounds, guesses and the derived per-user stats.
+- [x] **Phase B35 — REST Rate Limiting**: Throttler on guess and auth routes with an explained lockout.
+- [x] **Phase B36 — Socket Gateway**: Socket.IO gateway with a JWT handshake and protocol version gate.
+- [x] **Phase B37 — FIFO Matchmaking**: In-memory queue pairing the first two waiting clients into a room.
+- [x] **Phase B38 — Duel Orchestration**: Filter coin flip, squad resolution and the alternating round loop.
+- [x] **Phase B39 — Duel Events**: Typed emit and ack payloads for every state the duel screen can be in.
+- [x] **Phase B40 — Disconnect Handling**: 20s reconnect window, running clock, forfeit and result routing.
+- [x] **Phase B41 — Duel Persistence**: Write duel sessions, rounds, guesses and results from the gateway.
+- [x] **Phase B42 — Socket Rate Limiting**: Per-connection guess throttling outside the HTTP pipeline.
+- [x] **Phase B43 — Duel Integration Harness**: Two simulated clients covering win, loss, draw and forfeit.
+- [x] **Phase B15 — Ingestion Harness**: Built in the scraper repo as S06.
+- [x] **Phase B16 — Match Metadata Ingest**: Built in the scraper repo as S07.
+- [x] **Phase B17 — Entity Resolution**: Built in the scraper repo as S08 (clubs, matches, players) and S12 (aliases).
+- [x] **Phase B19 — Memorability Engine**: Built in the scraper repo as S10.
+- [x] **Phase B20 — Lineup Ingest**: Built in the scraper repo as S11.
+- [x] **Phase B21 — Guessability Gate**: Built in the scraper repo as S13.
+- [x] **Phase B22 — Pool QA Report**: Built in the scraper repo, inside the S19 dashboard.
+- [ ] **Phase B26 — Indexes & Performance**: Measure the pool query, which reloads every match per solo start, on real data; cache or index it.
 - [ ] **Phase B44 — Observability**: Sentry, structured logs, health checks and draw-rate instrumentation.
-- [ ] **Phase B45 — Deployment**: Railway or Fly with `migrate deploy` before start, plus a staging env.
-- [ ] **Phase B46 — Redis Swap**: Move queue, sessions and rate limits to Upstash behind the same interfaces.
+- [ ] **Phase B44b — Account Basics**: Password reset by email, and account deletion.
+- [ ] **Phase B45 — Deployment**: Host with `migrate deploy` before start, staging env, `production` data load, unsaved games flushed on shutdown.
+- [ ] **Phase B46 — Redis Swap**: Move queue, sessions and rate limits to Upstash behind the same interfaces. Optional: only for a second instance.
 
 ---
 
 ## Prerequisite
 
-- [ ] **Phase P01 — Data Provider Trial**: Validate lineup coverage on 20 matches from 2001, 2006, 2011, 2019.
+- [x] **Phase P01 — Data Provider Trial**: Done in the scraper repo as S02. The 2000–01 to 2025–26 range holds.
 
-Not blocking the web build, but it must resolve before **B20 (Lineup Ingest)** — its answer decides whether the 2000–2026 season range in the spec is honest, or whether the 2000s ship later as a curated Classics pack.
+---
+
+## Dropped
+
+- **B18 Cultural Footprint Signal** (2026-10-27, scraper S09): Wikipedia isn't part of the pipeline; scores come from match data.
 
 ---
 
