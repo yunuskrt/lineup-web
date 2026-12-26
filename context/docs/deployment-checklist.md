@@ -23,14 +23,14 @@ Never write a password, key or connection string in this file.
 The data is loaded from the scraper's dataset, not copied from the `ingest` branch, so no test accounts or games come with it.
 
 - [x] 7. **Compare:** in `lineup-scraper`, still set to `ingest`, run `npm run load`. It should report 0 changes.
-- [ ] 8. [backend] **Tables:** run `npm run db:deploy` with the `production` connection string, the direct one without `-pooler`. Run it in your own terminal, never in a chat.
-- [ ] 9. [me] **Bucket:** in Neon, create a public bucket named `images` on `production`, and a storage credential for that branch.
-- [ ] 10. [scraper] **Switch the target:** in `.env`, set `LOAD_TARGET=production` plus the `production` database and storage values.
-- [ ] 11. [scraper] **Upload images:** `npm run images -- --upload --target production --confirm`
-- [ ] 12. [scraper] **Dry run:** `npm run load -- --target production --confirm`
-- [ ] 13. [scraper] **Real load:** `npm run load -- --apply --target production --confirm`
-- [ ] 14. [scraper] **Check:** `npm run verify -- --target production --confirm`
-- [ ] 15. [scraper] Switch `.env` back to `ingest`.
+- [x] 8. [backend] **Tables:** run `npm run db:deploy` with the `production` connection string, the direct one without `-pooler`. Run it in your own terminal, never in a chat.
+- [x] 9. [me] **Bucket:** in Neon, create a public bucket named `images` on `production`, and a storage credential for that branch.
+- [x] 10. [scraper] **Switch the target:** in `.env`, set `LOAD_TARGET=production` plus the `production` database and storage values.
+- [x] 11. [scraper] **Upload images:** `npm run images -- --upload --target production --confirm`
+- [x] 12. [scraper] **Dry run:** `npm run load -- --target production --confirm`
+- [x] 13. [scraper] **Real load:** `npm run load -- --apply --target production --confirm`
+- [x] 14. [scraper] **Check:** `npm run verify -- --target production --confirm`
+- [x] 15. [scraper] Switch `.env` back to `ingest`.
 
 For later data changes, load and check them on `ingest` first, then repeat steps 10–15. **Then restart the Render service:** the backend reads the matches once at startup, so new ones don't show until it restarts.
 
