@@ -8,7 +8,7 @@ Contract changes the web client needs. The backend owns the contract (`coding-st
 | R4 | The match on the solo offer, and the order and time of each named player | Web fixes Gameplay Visuals B and C | 2026-11-06 | **Done**: Part 1 (2026-11-06, backend R4a), Part 2 (2026-11-06, backend R4b) |
 | R5 | A player directory for guess suggestions | Web features Guess Suggestions A and B | 2026-11-06 | **Done** (2026-11-08, backend R5): an opaque `key`, not `players.id` |
 | R6 | Private rooms: create a room, join it with a code | Web features Private Rooms A and B | 2026-11-08 | **Done** (2026-11-08): rooms (backend R6a), history `isPrivate` (backend R6b) |
-| R7 | A catalog overview for the landing page, with a showcase match | Web fixes Landing A, B and C | 2026-11-09 | **Done** (2026-11-09, backend R7 `d5cdcb6`): 5-minute server cache |
+| R7 | A catalog overview for the landing page, with a showcase match | Web fixes Landing A, B and C | 2026-11-09 | **Done** (2026-11-09, backend R7 `d5cdcb6`): server cache: 5 minutes at first, until a restart since B26 |
 | R8 | Three more reveals in the landing showcase | Web fix Landing D | 2026-11-10 | **Done** (2026-11-10, backend R8 `aca22bf`) |
 | R9 | The Pro tier and the `PRO_ENABLED` switch | Web feature Pro A | 2026-11-10 | **Done** (2026-11-12, backend R9 `fcf2079`) |
 | R10 | Pro-only room hosting | Web feature Pro B | 2026-11-10 | **Done** (2026-11-12, backend R10 `d7d53ca`) |
@@ -444,7 +444,7 @@ Everything after `matchReady` is unchanged: turns, reveals, lives, reconnect win
   - **The pool excludes the match:** solo, duels, rooms and `filter-options` never serve it.
   - **Docs:** OpenAPI components `CatalogOverview`, `Showcase`, `ShowcaseDemo`, `ShowcasePlayer`; backend `context/api-contract.md` § 4, row 17.
 - **Differences from this request:**
-  - **A 5-minute server cache** of the built overview: new data shows within 5 minutes. A build takes about 6 s on ingest.
+  - **A 5-minute server cache** of the built overview: new data shows within 5 minutes. A build takes about 6 s on ingest. **Since B26 (2026-12-26):** built at startup and kept until a restart, so new data shows only after a backend restart.
   - **The constant lives in `src/matches/showcase.ts`,** not `src/catalog/`.
   - **The miss's type is named `ShowcasePlayer`** in OpenAPI; the web calls the same shape `ShowcaseMiss`. Same fields.
 - **Numbers on dev** (the seed; what the web sees locally):
@@ -507,7 +507,7 @@ Everything after `matchReady` is unchanged: turns, reveals, lives, reconnect win
 
 - **The constant** (2026-11-10): backend `aca22bf`, on `main` and pushed. `LANDING_SHOWCASE` reveals `sergio-ramos`, `keylor-navas` and `marcelo` after `toni-kroos`; the miss is still `lionel-messi`.
 - **On ingest** the build returns `demo.reveals = [8, 10, 9, 7, 5, 2, 0, 4]`: Bale, Cristiano Ronaldo, Benzema, Modrić, Kroos, Ramos, Navas, Marcelo (FW, FW, FW, MF, MF, DF, GK, DF). All 11 players and the miss have images, and the showcase match is still out of the pool.
-- **Unchanged:** the contract and `PROTOCOL_VERSION`; no migration. A running server shows the new reveals within 5 minutes of a deploy (R7's cache).
+- **Unchanged:** the contract and `PROTOCOL_VERSION`; no migration. A running server shows the new reveals within 5 minutes of a deploy (R7's cache). **Since B26:** they show as soon as the new server is up.
 - **Differences from this request:** none.
 - **Checked from the web** (2026-11-10, web Landing D, 3000 against 8080 on ingest): the demo types "Bal", "Ron", "Mes" ("Not in this XI"), "Ben", "Mod", "Kro", "Ram", "Nav", "Mar" and fills Bale, Cristiano Ronaldo, Benzema, Modrić, Kroos, Ramos, Navas and Marcelo with photos (8/11); no ring; the sentence reads "eight of Real Madrid's starting eleven".
 
@@ -772,7 +772,7 @@ Everything after `matchReady` is unchanged: turns, reveals, lives, reconnect win
   - **Access:** with `PRO_ENABLED=true`, Pro gets 200; Free gets 403 `{ code: 'forbidden', message: 'Browsing the match archive needs Pro.', retryAfterMs: null, reason: 'pro_required' }`; no session gets 401. With the switch off it's public and needs no session.
   - **Search, in memory:** normalized like guesses (diacritics, Turkish letters, case), and **every word must match the start of a word** in the match. The words come from both clubs' names, short names and aliases, the competition, the nickname, the season (2004-05 also matches 2004 and 2005) and the match's year. "atletico" finds Atlético, "milan 2005" works, "barc" finds Barcelona, and "ter" doesn't find Inter. A `q` of only punctuation filters nothing.
   - **Errors:** a bad query is 400 `invalid_input`; a cursor the server didn't issue is 400 `invalid_input`, "That page link is no longer valid."
-  - **The pool:** exactly the matches solo can serve, never the landing showcase, so every entry is one R13 accepts. The server keeps its index for 5 minutes, so new data shows within that.
+  - **The pool:** exactly the matches solo can serve, never the landing showcase, so every entry is one R13 accepts. The server keeps its index for 5 minutes, so new data shows within that. **Since B26:** the index is kept until a restart, so new data shows only after a backend restart.
   - **On ingest:** 1,924 matches; searches answer well under a millisecond after the first request. No match has a nickname yet, so "istanbul" returns nothing there.
   - No migration, no `PROTOCOL_VERSION` bump.
 - **Differences from this request:** search matches the **start** of each word, not any substring, and also covers the match's year. Neither changes the contract.
@@ -930,7 +930,7 @@ Everything after `matchReady` is unchanged: turns, reveals, lives, reconnect win
   - **`GET /catalog/matches`:** `q` no longer matches the nickname. It still matches both clubs' names, short names and aliases, the competition, the season (`2004-05` also as 2004 and 2005) and the match's year. Normalization and word-start matching are unchanged.
   - **The response is unchanged:** `MatchIdentity.nickname` is still sent; the web keeps showing it on a row when set.
   - **A nickname word can still find matches** when the same word is in a club or competition name ("northgate" finds a club called Northgate).
-  - **Nothing else changed:** filters, order, paging, `total`, access and the 5-minute index.
+  - **Nothing else changed:** filters, order, paging, `total`, access and the 5-minute index (kept until a restart since B26).
   - **No other place searched nicknames.** No migration, no `PROTOCOL_VERSION` bump.
 - **Differences from this request:** none.
 
