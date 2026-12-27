@@ -85,5 +85,6 @@ D1 and D3 confirmed by the user (2026-12-27). D2 taken as recommended at `/featu
   - **Added:** `coding-standards-web.md` and `mock-to-backend-map.md` describe the proxy
   - **Added in testing:** `src/proxy.test.ts`, and tests for `isProSwitchOff`'s own call to the backend
   - **Added in review: `vercel.json` turns off caching for `/api`** (`x-vercel-enable-rewrite-caching: 0`). Vercel projects made since April 2026 cache a proxied answer when the backend allows it. Today only `/config` does (5 minutes), but no player's answer may ever be shared. To confirm on staging in step 25: no `x-vercel-cache: HIT` on `/api`
+- **Checked on staging** (2026-12-27, step 25): the stored `ip_address` is the visitor's own, and no `/api` answer came from Vercel's cache
 
 ## History

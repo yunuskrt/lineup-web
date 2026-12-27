@@ -74,5 +74,6 @@ D1 confirmed by the user (2026-12-27). D2 and D3 taken as recommended at `/featu
 - **Known limit, left as is:** a page's own requests are tried three times, so a server that never answers at all takes about three minutes to show its error
 - **Restart test repeated after that fix:** both players reach the gate after about 6 s, and with a token request that never answers, "Duel connection closed" with Try again after about 13 s. No notice in a duel
 - **Not checked with a real screen reader:** the notice is one `role="status"` region that is always on the page, and only its text changes
+- **Checked on staging** (2026-12-27, step 25): a first visit to the sleeping server showed the notice from 4.9 to 32 s, then the page and a guest start worked. A Render restart mid-duel: both players reconnected and reached the gate within about 5 s, no notice, and a new duel worked at once
 
 ## History

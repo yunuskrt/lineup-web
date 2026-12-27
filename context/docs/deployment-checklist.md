@@ -63,16 +63,16 @@ For later data changes, load and check them on `ingest` first, then repeat steps
   - the backend accepts one web address, exactly `WEB_APP_URL`, so Vercel's preview addresses are refused
   - a sleeping server: 25 to 31 seconds to wake, measured on staging. The answer may be a loading page instead of JSON, and today's requests give up after 10 seconds
   - a server restart during a duel: on Render the server's own message never reaches the players, so the "The duel ended while you were away" screen mentions a restart
-- [ ] 24. [me] Import the repo into Vercel as `play-lineup-staging`, set these variables and deploy. `hosting.md` has every setting. Its address must match staging's `WEB_APP_URL` exactly.
+- [x] 24. [me] Import the repo into Vercel as `play-lineup-staging`, set these variables and deploy. `hosting.md` has every setting. Its address must match staging's `WEB_APP_URL` exactly.
   - `NEXT_PUBLIC_API_MODE=real`
   - `NEXT_PUBLIC_API_URL=https://play-lineup-api-staging.onrender.com`
   - `PROXY_SECRET`: staging's own value, the same as on Render
-- [ ] 25. [web] **Check staging:** a guest's stored `ip_address` is the visitor's own, a first visit while the server sleeps, a server restart in the middle of a duel, and `/api` answers never coming from Vercel's cache (no `x-vercel-cache: HIT`).
-- [ ] 26. [me] Import the repo into Vercel again as `play-lineup`, set these variables, then deploy.
+- [x] 25. [web] **Check staging:** a guest's stored `ip_address` is the visitor's own, a first visit while the server sleeps, a server restart in the middle of a duel, and `/api` answers never coming from Vercel's cache (no `x-vercel-cache: HIT`).
+- [x] 26. [me] Import the repo into Vercel again as `play-lineup`, set these variables, then deploy.
   - `NEXT_PUBLIC_API_MODE=real`
   - `NEXT_PUBLIC_API_URL=https://play-lineup-api.onrender.com`
   - `PROXY_SECRET`: production's own value, the same as on Render
-- [ ] 27. [me] Check that `WEB_APP_URL` on Render's production service matches the Vercel address exactly.
+- [x] 27. [me] Check that `WEB_APP_URL` on Render's production service matches the Vercel address exactly.
 
 ## F. Check the real URL
 
@@ -90,4 +90,8 @@ For later data changes, load and check them on `ingest` first, then repeat steps
 - [ ] 36. [web] W33b Launch basics. The privacy page must say that IP addresses are stored.
 - [ ] 37. [web] W34 E2E tests, run on staging. Never run them against `production`.
 - [ ] 37b. [me] **READMEs:** rewrite the `README.md` of `lineup-web`, `lineup-backend`, `lineup-scraper` and `lineup-mobile`. The web and backend ones include their live addresses, from steps 26 and 20.
+- [ ] 37c. [me] **Clear the test data from production,** before anyone else has the link: later, the same script would delete real visitors too.
+  - delete your test account with the app's own Delete account, which also tests it
+  - then remove the guests and their games with a script, written after step 33 and tried on staging first
+  - users and their games only. Never matches, players, clubs, competitions or images
 - [ ] 38. [me] Check that production on Render runs the newest backend code (README changes don't matter), then share the link.
