@@ -17,4 +17,6 @@ Completed
   - 1,790 tests, lint, types, a production build and a Vercel-style build. The build guard still stops a wrong address
   - the `/api` proxy gives the same answers for 13 kinds of request: faked headers, duplicate parameters, `//` in the path, cookies, 401, 429, 503
   - in the browser with mock data: ten page checks at 1280 and 320 px, a solo run to its summary, a duel, Back and Forward on `/play`, the error screen and Reload
-- **Left for later,** each with a fix available: `zod`, `ws` and `engine.io-client`, which the app uses, and development tools (vitest, vite, typescript-eslint, cross-spawn, minimatch)
+- **Then the other packages,** as a second fix the same day with `npm audit fix`: `zod`, `ws`, `engine.io-client`, `source-map-js` and the development tools. Only `package-lock.json` changed, and `npm audit` lists nothing
+  - the same checks passed, and the new `engine.io-client` reached the staging server over WebSocket and polling
+  - two packages are new, both only for development: `@isaacs/nonrecursive-glob-match` (from `minimatch`'s author) and `napi-windows-process-start-time` (from a Vite team member)

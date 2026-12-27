@@ -92,7 +92,7 @@ For later data changes, load and check them on `ingest` first, then repeat steps
   - use the backend's names: environments `staging` and `production`, the git commit as the release
   - never send an error's own text, IP or email addresses, cookies, tokens, request bodies, ids, squad names or guesses. Sentry's browser defaults collect more, so check what really leaves the browser
   - don't report expected answers: wrong password, rate limit, not found, not your turn
-- [ ] 35b. [web] **Update Next.js** from 16.3.6 to 16.5.3 or newer, as its own fix. `npm audit` lists security problems in 16.3.6, two of them critical. Our code doesn't use the features they are in (image optimization, `use cache`), so the risk looks low.
+- [x] 35b. [web] **Update Next.js** from 16.3.6 to 16.5.3 or newer, as its own fix. `npm audit` lists security problems in 16.3.6, two of them critical. Our code doesn't use the features they are in (image optimization, `use cache`), so the risk looks low.
   - update `eslint-config-next` to the same version
   - read the release notes first, then run every check before the push. Staging and production deploy together, so look at both right after
 - [ ] 36. [web] W33b Launch basics. The privacy page must say that IP addresses are stored, and name Sentry as a service that receives error reports.
