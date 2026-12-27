@@ -2,7 +2,7 @@
 
 From here to a shared link, without a custom domain. The build phases (B45, W35 and so on) are described in `context/todo.md`; this file adds the manual steps around them.
 
-**How to use it:** the first unticked line is the next thing to do. The steps are done one at a time, in this order. Each open line starts with where it happens: **[backend]**, **[web]** and **[scraper]** are the repos, and **[me]** is work in a dashboard.
+**How to use it:** the first unticked line is the next thing to do. The steps are done one at a time, in this order. Each open line starts with where it happens: **[backend]**, **[web]** and **[scraper]** are the repos, and **[me]** is work I do myself, mostly in a dashboard.
 
 Never write a password, key or connection string in this file.
 
@@ -36,29 +36,34 @@ For later data changes, load and check them on `ingest` first, then repeat steps
 
 ## D. Backend online
 
-- [ ] 16. [backend] **Security updates:** a fix branch for the 23 `npm audit --omit=dev` findings and the random e2e failures, before the server is public.
-- [ ] 17. [me] Pick a second Vercel name for staging, for example `play-lineup-staging`, and check that it's free. Render needs it in `WEB_APP_URL`.
-- [ ] 18. [backend] **Start B45d:** `/feature load phase-b45d-render-hosting`, confirm its decisions, then `/feature start`. It writes `context/docs/deployment.md` with the exact settings. Needs steps 8–15.
-- [ ] 19. [me] In Neon, create the branch `staging` from `ingest`.
-- [ ] 20. [me] On Render, create two free web services in Frankfurt, staging first, then production. Set the variables as `deployment.md` says, then deploy. For production:
-  - `DATABASE_URL`: Neon `production`
-  - `ASSET_BASE_URL`: the `production` bucket, not the `ingest` one
-  - `BETTER_AUTH_SECRET`: a new one, not the local one
-  - `BETTER_AUTH_URL`
-  - `WEB_APP_URL=https://play-lineup.vercel.app`, with no slash at the end
-  - `NODE_ENV=production`, `PRO_ENABLED=false`, `MATCH_POOL_INCLUDE_UNSCORED=false`, `RATE_LIMITS_ENABLED=true`
-  - `TRUST_PROXY_HOPS`: the value B45 settles on
-  - leave `COOKIE_DOMAIN`, `RESEND_API_KEY` and `MAIL_FROM` unset
-- [ ] 21. [me] On both services, open `/health` and `/config`, and one image link from the bucket each one uses.
-- [ ] 22. [backend] **Finish B45d:** its checks on the real servers, then `/feature complete` and tick B45 in `todo.md`.
+- [x] 16. [backend] **Security updates:** a fix branch for the 23 `npm audit --omit=dev` findings and the random e2e failures, before the server is public.
+- [x] 17. [me] Pick a second Vercel name for staging: `play-lineup-staging`. Staging's `WEB_APP_URL` is `https://play-lineup-staging.vercel.app`.
+- [x] 18. [backend] **Start B45d:** `/feature load phase-b45d-render-hosting`, confirm its decisions, then `/feature start`. It writes `context/docs/deployment.md` with the exact settings. Needs steps 8–15.
+- [x] 19. [me] In Neon, create the branch `staging` from `ingest`, with current data. See `deployment.md`, The signing key.
+  - untick "Automatically delete branch after". Neon ticks it by default, and the branch would be gone after a day
+  - on `staging`, run `DELETE FROM auth_jwks;` once. Without it nobody can play a duel there
+  - save its connection string: pooling off (no `-pooler`), with `sslmode=verify-full`
+- [x] 20. [me] On Render, create two free web services in Frankfurt from `main`: `play-lineup-api-staging` first, and `play-lineup-api` once staging works. `../lineup-backend/context/docs/deployment.md` has every setting and variable, and wins where this list differs.
+  - build command: `npx --yes npm@11.21.0 ci --include=dev && npm run build && npm run db:deploy`
+  - start command: `node dist/main`. Health check path: `/health`
+  - auto-deploy: On Commit for staging, Off for production
+  - `BETTER_AUTH_SECRET` and `PROXY_SECRET`: new, and different for each service. Keep both `PROXY_SECRET` values for steps 24 and 26
+  - `TRUST_PROXY_HOPS=1`
+  - `DATABASE_URL` and `ASSET_BASE_URL`: production uses the `production` branch and bucket, never the `ingest` ones
+  - `BETTER_AUTH_URL`: compare it with the address Render really gave the service
+  - leave out `PORT`, `NODE_VERSION`, `COOKIE_DOMAIN`, `RESEND_API_KEY` and `MAIL_FROM`
+- [x] 21. [me] On both services: `/health` answers, `/config` says `proEnabled: false`, `/catalog/overview` shows real numbers, and `ASSET_BASE_URL` plus `/crests/real-madrid/0263e5b16373.webp` opens.
+- [x] 22. [backend] **Finish B45d:** its checks on the real servers, then `/feature complete` and tick B45 in `todo.md`.
 
 ## E. Web online
 
-- [ ] 23. [web] **W35:** `/todo spec W35`, then build it. The spec must cover:
+- [ ] 23. [web] **W35:** build `phase-35a-vercel-proxy.md`, then `phase-35b-sleeping-server.md`, both in `context/features/`. They cover:
   - the proxy sends `x-origin-secret` with the value of `PROXY_SECRET`, and overwrites it and `x-forwarded-for`, never passing on what a visitor sent. The secret is never in a `NEXT_PUBLIC_` variable
-  - a sleeping server: about a minute to wake, then slow while it warms up. The answer may be a loading page instead of JSON, and today's requests give up after 10 seconds
-  - the restart message, "The server restarted, so this duel doesn't count.", shown to both players instead of the generic error
-- [ ] 24. [me] Import the repo into Vercel under the staging name, set the variables W35 defines with staging's own `PROXY_SECRET`, and deploy. Its address must match staging's `WEB_APP_URL` exactly.
+  - sockets go straight from the browser to the Render address, not through the proxy
+  - the backend accepts one web address, exactly `WEB_APP_URL`, so Vercel's preview addresses are refused
+  - a sleeping server: 25 to 31 seconds to wake, measured on staging. The answer may be a loading page instead of JSON, and today's requests give up after 10 seconds
+  - a server restart during a duel: on Render the server's own message never reaches the players, so the "The duel ended while you were away" screen mentions a restart
+- [ ] 24. [me] Import the repo into Vercel as `play-lineup-staging`, set the variables W35 defines with staging's own `PROXY_SECRET`, and deploy. Its address must match staging's `WEB_APP_URL` exactly.
 - [ ] 25. [web] **Check staging:** a guest's stored `ip_address` is the visitor's own, a first visit while the server sleeps, and a server restart in the middle of a duel.
 - [ ] 26. [me] Import the repo into Vercel again as `play-lineup`, set `NEXT_PUBLIC_API_MODE=real`, the API and socket URLs as W35 defines them and production's `PROXY_SECRET`, then deploy.
 - [ ] 27. [me] Check that `WEB_APP_URL` on Render's production service matches the Vercel address exactly.
@@ -78,4 +83,5 @@ For later data changes, load and check them on `ingest` first, then repeat steps
 - [ ] 35. [web] W33 Observability.
 - [ ] 36. [web] W33b Launch basics. The privacy page must say that IP addresses are stored.
 - [ ] 37. [web] W34 E2E tests, run on staging. Never run them against `production`.
-- [ ] 38. [me] Check that production on Render runs the newest backend commit, then share the link.
+- [ ] 37b. [me] **READMEs:** rewrite the `README.md` of `lineup-web`, `lineup-backend`, `lineup-scraper` and `lineup-mobile`. The web and backend ones include their live addresses, from steps 26 and 20.
+- [ ] 38. [me] Check that production on Render runs the newest backend code (README changes don't matter), then share the link.
