@@ -136,3 +136,4 @@ Not Started
 - Fix Update Packages: npm audit fix, zod, ws, dev tools, 0 problems left.
 - W33b1 Delete Account: /profile dialog, session check, forgot password.
 - W33b2 Launch Pages: /privacy, /credits, icon, link preview, noindex.
+- W34a E2E Base: Playwright on staging, site, accounts, solo, archive.

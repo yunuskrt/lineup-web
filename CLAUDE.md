@@ -54,6 +54,7 @@ Ports are fixed so the web app and backend can run side by side.
 - **Build**: `npm run build`
 - **Production server**: `npm run start`
 - **Lint**: `npm run lint`
+- **E2E tests**: `npm run e2e` (staging only, see `context/docs/e2e.md`)
 
 **`lineup-mobile`**
 
