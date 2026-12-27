@@ -32,7 +32,7 @@ The data is loaded from the scraper's dataset, not copied from the `ingest` bran
 - [x] 14. [scraper] **Check:** `npm run verify -- --target production --confirm`
 - [x] 15. [scraper] Switch `.env` back to `ingest`.
 
-For later data changes, load and check them on `ingest` first, then repeat steps 10–15. **Then restart the Render service:** the backend reads the matches once at startup, so new ones don't show until it restarts.
+For later data changes, load and check them on `ingest` first, then repeat steps 10–15. **Then restart the Render service:** the backend reads the matches once at startup, so new ones don't show until it restarts. Before the next load, copy the backend's `schema.prisma` into the scraper and deploy the backend's migrations to `ingest`: account deletion (step 33) changed the schema, so `db:check` fails until both are done.
 
 ## D. Backend online
 
@@ -84,7 +84,7 @@ For later data changes, load and check them on `ingest` first, then repeat steps
 
 - [x] 31. [me] Create a Sentry account, on the free plan.
 - [x] 32. [backend] B44 Observability. Checked on staging; it goes live on production with step 34.
-- [ ] 33. [backend] B44b Account deletion.
+- [x] 33. [backend] B44b Account deletion. Checked on staging; it goes live on production with step 34.
   - Render doesn't deploy staging by itself after a push, although Auto-Deploy is On Commit. Until that's fixed, after every backend push: staging service, Manual Deploy, Deploy latest commit
 - [ ] 34. [me] Deploy the backend's `main` to production on Render by hand. Production doesn't deploy by itself, and step 36 needs account deletion live.
 - [ ] 35. [web] W33 Observability.
@@ -93,10 +93,20 @@ For later data changes, load and check them on `ingest` first, then repeat steps
   - never send an error's own text, IP or email addresses, cookies, tokens, request bodies, ids, squad names or guesses. Sentry's browser defaults collect more, so check what really leaves the browser
   - don't report expected answers: wrong password, rate limit, not found, not your turn
 - [ ] 36. [web] W33b Launch basics. The privacy page must say that IP addresses are stored, and name Sentry as a service that receives error reports.
+  - the route is `POST /auth/delete-account`; see "Deleting an account (B44b)" in `../lineup-backend/context/api-contract.md`. An account sends `{ "password": "..." }`, a guest sends `{}`. Success clears the cookie
+  - a wrong password is `invalid_input`, not `unauthorized`, so don't set `isCredentialCheck`. 5 tries per 15 minutes, then `rate_limited`
+  - the screen says: immediate, can't be undone, no email is sent. Deleted: account, email, handle, password, sign-ins on every device, stats and solo games. Kept: duels, without the player's name or what they typed. Deleting during a duel forfeits it
+  - guests can delete too, with a confirmation instead of a password
+  - a forgotten password can't be reset yet, so give a way to contact the owner
+  - privacy page, sign-ins: each stores an IP address and the browser's user agent, for 30 days from its last renewal. Expired ones are deleted when the server starts, then every 24 hours
+  - privacy page, guests: one who never played is deleted once the sign-in expires. One who played is kept until they delete themselves
+  - privacy page, after a deletion: traces can remain up to 6 hours in Neon's restore history and 7 days in Render's logs
+  - privacy page, Sentry: gets the backend's error reports, without the error's text or any player data
 - [ ] 37. [web] W34 E2E tests, run on staging. Never run them against `production`.
 - [ ] 37b. [me] **READMEs:** rewrite the `README.md` of `lineup-web`, `lineup-backend`, `lineup-scraper` and `lineup-mobile`. The web and backend ones include their live addresses, from steps 26 and 20.
 - [ ] 37c. [me] **Clear the test data from production,** before anyone else has the link: later, the same script would delete real visitors too.
   - delete your test account with the app's own Delete account, which also tests it
   - then remove the guests and their games with a script, written after step 33 and tried on staging first
+  - Delete account keeps the account's duels, without a name, so the script must remove those too
   - users and their games only. Never matches, players, clubs, competitions or images
 - [ ] 38. [me] Check that production on Render runs the newest backend code (README changes don't matter), then share the link.
