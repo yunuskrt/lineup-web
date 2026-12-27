@@ -7,6 +7,7 @@ import QuitDialog, {
   SOLO_QUIT_COPY,
   type QuitDialogCopy,
 } from '@/components/game/QuitDialog';
+import DeleteAccount from '@/components/profile/DeleteAccount';
 import ErrorView from '@/components/shell/ErrorView';
 import WakeNotice from '@/components/shell/WakeNotice';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -34,7 +35,11 @@ import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { ApiRequestError } from '@/lib/api/unwrap';
 import { PRACTICE_OVER_RUN_COPY, PRACTICE_QUIT_COPY } from '@/lib/practice';
+import { wait } from '@/lib/wait';
+import { DEV_PREVIEW_BUTTON } from '@/styles/classes';
+import type { ApiError } from '@/types/api';
 
 const DIALOG_COPIES: readonly QuitDialogCopy[] = [
   SOLO_QUIT_COPY,
@@ -63,6 +68,26 @@ const BLOCKS = [
 ] as const;
 
 const HEADSHOT = '/mock/players/headshot-1.svg';
+
+const DELETE_ERRORS = {
+  'Wrong password': {
+    code: 'invalid_input',
+    message: 'That password is incorrect.',
+    retryAfterMs: null,
+  },
+  'Too many tries': {
+    code: 'rate_limited',
+    message: 'Too many attempts.',
+    retryAfterMs: 873_000,
+  },
+  'No connection': { code: 'network', message: '', retryAfterMs: null },
+} as const satisfies Record<string, ApiError>;
+
+type DeleteError = keyof typeof DELETE_ERRORS;
+
+const DELETE_ERROR_NAMES = Object.keys(DELETE_ERRORS) as DeleteError[];
+
+const DELETE_PREVIEW_MS = 1_200;
 
 type SectionProps = { title: string; children: ReactNode };
 
@@ -336,6 +361,49 @@ const DialogsSection = ({}: DialogsSectionProps) => {
   );
 };
 
+type DeleteAccountSectionProps = {};
+
+const DeleteAccountSection = ({}: DeleteAccountSectionProps) => {
+  const [failure, setFailure] = useState<DeleteError>('Wrong password');
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  async function refuse() {
+    setIsDeleting(true);
+    await wait(DELETE_PREVIEW_MS);
+    setIsDeleting(false);
+    throw new ApiRequestError(DELETE_ERRORS[failure]);
+  }
+
+  return (
+    <Section title="Delete account">
+      <Row>
+        {DELETE_ERROR_NAMES.map((name) => (
+          <button
+            key={name}
+            type="button"
+            aria-pressed={failure === name}
+            onClick={() => setFailure(name)}
+            className={DEV_PREVIEW_BUTTON}
+          >
+            {name}
+          </button>
+        ))}
+      </Row>
+      <div className="grid gap-8 sm:grid-cols-2">
+        {[false, true].map((isGuest) => (
+          <DeleteAccount
+            key={String(isGuest)}
+            isGuest={isGuest}
+            isDeleting={isDeleting}
+            onDelete={refuse}
+            onDismiss={() => {}}
+          />
+        ))}
+      </div>
+    </Section>
+  );
+};
+
 type LoadingAndEmptySectionProps = {};
 
 const LoadingAndEmptySection = ({}: LoadingAndEmptySectionProps) => {
@@ -408,6 +476,7 @@ export const ComponentsPreview = ({}: ComponentsPreviewProps) => {
       <BadgesSection />
       <AvatarsSection />
       <DialogsSection />
+      <DeleteAccountSection />
       <LoadingAndEmptySection />
       <WakeNoticeSection />
       <ErrorViewSection />

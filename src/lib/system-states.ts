@@ -81,6 +81,17 @@ export function tooManyAttemptsMessage(seconds: number): string {
   return `Too many attempts. Try again in ${secondsPhrase(seconds)}.`;
 }
 
+const MINUTE_MS = 60_000;
+
+// Said once, not counted down: a long wait in minutes
+export function attemptsWaitMessage(msLeft: number): string {
+  if (msLeft < MINUTE_MS) {
+    return tooManyAttemptsMessage(cooldownSecondsLeft(msLeft));
+  }
+  const minutes = Math.ceil(msLeft / MINUTE_MS);
+  return `Too many attempts. Try again in ${minutes} ${pluralOf(minutes, 'minute', 'minutes')}.`;
+}
+
 export function cooldownAnnouncement(msLeft: number): string {
   const seconds = cooldownSecondsLeft(msLeft);
   return `Too many guesses. Try again in ${secondsPhrase(seconds)}.`;

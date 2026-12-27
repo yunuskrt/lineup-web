@@ -105,6 +105,11 @@ const ProfileSkeleton = ({ isGuest }: Props) => {
             ))}
           </div>
         </div>
+        <div className={BOARD_SECTION}>
+          <span className={`h-7.5 w-44 md:h-8.75 ${SKELETON}`} />
+          <span className={`h-5 w-full max-w-72 ${SKELETON}`} />
+          <span className={`h-9.5 w-36 ${SKELETON}`} />
+        </div>
       </motion.div>
     </>
   );

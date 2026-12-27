@@ -57,6 +57,14 @@ describe('authErrorMessage', () => {
     expect(authErrorMessage(WAKING_ERROR)).toBe(WAKING_ERROR.message);
   });
 
+  it('says a long wait in minutes, rounded up', () => {
+    const said = (ms: number) => authErrorMessage(apiError('rate_limited', ms));
+    expect(said(59_000)).toBe('Too many attempts. Try again in 59 seconds.');
+    expect(said(60_000)).toBe('Too many attempts. Try again in 1 minute.');
+    expect(said(873_000)).toBe('Too many attempts. Try again in 15 minutes.');
+    expect(said(3_600_000)).toBe('Too many attempts. Try again in 60 minutes.');
+  });
+
   it('rounds the retry delay up to whole seconds', () => {
     expect(authErrorMessage(apiError('rate_limited', 4_200))).toBe(
       'Too many attempts. Try again in 5 seconds.',

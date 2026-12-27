@@ -1,4 +1,4 @@
-import type { Session } from '@/types/auth';
+import type { DeletedAccount, Session } from '@/types/auth';
 import type { HistoryEntry, HistoryPage, Profile } from '@/types/profile';
 
 export type HistoryMoreState = 'idle' | 'loading' | 'failed' | 'end';
@@ -9,6 +9,7 @@ export type ProfileScreenView =
   // The session loads first, so a guest strip holds its space
   | { status: 'loading'; isGuest: boolean }
   | { status: 'signedOut' }
+  | { status: 'deleted'; wasGuest: boolean }
   | { status: 'error'; message: string }
   | {
       status: 'ready';
@@ -38,6 +39,8 @@ type QueryState<T> = {
 };
 
 export type ProfileScreenInput = {
+  // Set once a deletion from this page went through
+  deleted: DeletedAccount | null;
   session: QueryState<Session | null>;
   profile: QueryState<Profile>;
   history: QueryState<HistoryPage[]> & {

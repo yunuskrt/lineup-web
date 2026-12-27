@@ -13,5 +13,14 @@ export const ProfileStatePreview = ({ state }: Props) => {
   const [view] = useState(() => resolveProfileState(state).build(Date.now()));
 
   // Snapshots have no server to retry or page
-  return <ProfileView view={view} onRetry={() => {}} onShowMore={() => {}} />;
+  return (
+    <ProfileView
+      view={view}
+      isDeleting={false}
+      onDelete={async () => {}}
+      onDeleteDismiss={() => {}}
+      onRetry={() => {}}
+      onShowMore={() => {}}
+    />
+  );
 };

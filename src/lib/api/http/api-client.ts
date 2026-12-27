@@ -45,6 +45,10 @@ export function createHttpApiClient(baseUrl: string): ApiClient {
         request('POST', '/auth/upgrade', sessionSchema, { body }),
       signOut: async () =>
         toVoid(await request('POST', '/auth/sign-out', z.null())),
+      deleteAccount: async (body) =>
+        toVoid(
+          await request('POST', '/auth/delete-account', z.null(), { body }),
+        ),
       getGatewayToken: (isInRun) =>
         request('GET', '/auth/token', gatewayTokenSchema, { isInRun }),
     },

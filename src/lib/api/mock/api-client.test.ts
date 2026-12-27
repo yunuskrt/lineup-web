@@ -582,6 +582,49 @@ describe('mock api client', () => {
     expect(unwrap(await api.auth.getSession())).toBeNull();
   });
 
+  it('deletes a guest at once, with their games', async () => {
+    await api.auth.continueAsGuest();
+    const { sessionId } = await startRun();
+    unwrap(await api.auth.deleteAccount({}));
+
+    expect(unwrap(await api.auth.getSession())).toBeNull();
+    expect(errorOf(await api.profile.getProfile()).code).toBe('unauthorized');
+
+    await api.auth.continueAsGuest();
+    expect(errorOf(await api.solo.syncSession(sessionId)).code).toBe(
+      'not_found',
+    );
+    const history = unwrap(
+      await api.profile.getHistory({ cursor: null, limit: 20 }),
+    );
+    expect(history.entries).toEqual([]);
+  });
+
+  it('deletes an account only with its password', async () => {
+    await api.auth.signIn({
+      email: 'player@example.com',
+      password: 'a-good-password',
+    });
+
+    for (const request of [{}, { password: MOCK_REJECTED_PASSWORD }]) {
+      const error = errorOf(await api.auth.deleteAccount(request));
+      expect(error.code).toBe('invalid_input');
+      expect(error.message).toBe('That password is incorrect.');
+    }
+    const tooLong = { password: 'a'.repeat(129) };
+    expect(errorOf(await api.auth.deleteAccount(tooLong)).code).toBe(
+      'invalid_input',
+    );
+    expect(unwrap(await api.auth.getSession())).not.toBeNull();
+
+    unwrap(await api.auth.deleteAccount({ password: 'a-good-password' }));
+    expect(unwrap(await api.auth.getSession())).toBeNull();
+  });
+
+  it('has nothing to delete without a session', async () => {
+    expect(errorOf(await api.auth.deleteAccount({})).code).toBe('unauthorized');
+  });
+
   it('rejects the taken handle on sign up and upgrade', async () => {
     const request = {
       email: 'player@example.com',

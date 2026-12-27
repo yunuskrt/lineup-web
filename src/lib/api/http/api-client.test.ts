@@ -82,6 +82,20 @@ const ROWS: Row[] = [
     path: '/auth/sign-out',
   },
   {
+    name: 'auth.deleteAccount',
+    call: (c) => c.auth.deleteAccount({ password: 'correct-horse' }),
+    method: 'POST',
+    path: '/auth/delete-account',
+    body: { password: 'correct-horse' },
+  },
+  {
+    name: 'auth.deleteAccount (guest)',
+    call: (c) => c.auth.deleteAccount({}),
+    method: 'POST',
+    path: '/auth/delete-account',
+    body: {},
+  },
+  {
     name: 'catalog.getFilterOptions',
     call: (c) => c.catalog.getFilterOptions(),
     method: 'GET',
@@ -196,7 +210,7 @@ describe('createHttpApiClient', () => {
   });
 
   it('covers every REST call in the contract', () => {
-    expect(ROWS).toHaveLength(21);
+    expect(ROWS).toHaveLength(23);
   });
 
   it.each(ROWS)('$name → $method $path', async (row) => {
@@ -371,11 +385,11 @@ describe('createHttpApiClient', () => {
     timeout.mockRestore();
   });
 
-  it('turns an empty sign-out into a void result', async () => {
+  it('turns an empty answer into a void result', async () => {
+    const done = { success: true, data: undefined };
     respondWith({ success: true, data: null });
-    expect(await client.auth.signOut()).toEqual({
-      success: true,
-      data: undefined,
-    });
+    expect(await client.auth.signOut()).toEqual(done);
+    respondWith({ success: true, data: null });
+    expect(await client.auth.deleteAccount({})).toEqual(done);
   });
 });

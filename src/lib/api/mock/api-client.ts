@@ -42,6 +42,7 @@ import {
 } from '@/lib/api/mock/shared';
 import type { MockFixture } from '@/lib/api/mock/types';
 import {
+  deleteAccountRequestSchema,
   signInRequestSchema,
   signUpRequestSchema,
   upgradeGuestRequestSchema,
@@ -69,6 +70,7 @@ export const MOCK_TAKEN_HANDLE = 'taken';
 
 const ARCHIVE_NEEDS_PRO = 'Browsing the match archive needs Pro.';
 const PICKING_NEEDS_PRO = 'Picking a match needs Pro.';
+const WRONG_PASSWORD = 'That password is incorrect.';
 const PRACTICE_NEEDS_PRO = 'Practice needs Pro.';
 const MATCH_NOT_IN_GAME = "That match isn't in the game.";
 
@@ -393,6 +395,32 @@ export function createMockApiClient(options: MockApiOptions = {}): ApiClient {
       },
 
       async signOut() {
+        store.identity = null;
+        return ACK;
+      },
+
+      async deleteAccount(request) {
+        const identity = requireIdentity();
+        if (!identity) {
+          return fail('unauthorized', 'Sign in or continue as a guest first.');
+        }
+
+        const parsed = deleteAccountRequestSchema.safeParse(request);
+        if (!parsed.success) {
+          return fail('invalid_input', 'Check your password.');
+        }
+
+        const { password } = parsed.data;
+        const isWrong = !password || password === MOCK_REJECTED_PASSWORD;
+        if (!identity.user.isGuest && isWrong) {
+          return fail('invalid_input', WRONG_PASSWORD);
+        }
+
+        for (const session of store.sessions.values()) {
+          if (session.userId === identity.user.id) {
+            store.sessions.delete(session.id);
+          }
+        }
         store.identity = null;
         return ACK;
       },

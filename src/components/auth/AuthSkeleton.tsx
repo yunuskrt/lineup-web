@@ -26,6 +26,10 @@ const AuthSkeleton = ({ mode }: Props) => {
             <FieldSkeleton hasHint={false} />
             <div className={`h-12 w-full sm:w-36 ${SKELETON}`} />
           </div>
+          {/* The forgotten-password line: three rows, then two */}
+          {isSignUp ? null : (
+            <div className={`h-15 min-[400px]:h-10 ${SKELETON}`} />
+          )}
         </div>
       </div>
       <div aria-hidden="true" className={BOARD_SECTION}>

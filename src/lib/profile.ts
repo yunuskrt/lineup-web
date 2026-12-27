@@ -126,6 +126,7 @@ function moreState(history: ProfileScreenInput['history']): HistoryMoreState {
 
 // A failed refetch keeps the data it already has
 export function profileScreenView({
+  deleted,
   session,
   profile,
   history,
@@ -137,7 +138,11 @@ export function profileScreenView({
 
   const user = session.data?.user;
   // A disabled query stays pending, so check first
-  if (!user) return { status: 'signedOut' };
+  if (!user) {
+    return deleted
+      ? { status: 'deleted', wasGuest: deleted.wasGuest }
+      : { status: 'signedOut' };
+  }
 
   const failure =
     (profile.data ? null : profile.error) ??

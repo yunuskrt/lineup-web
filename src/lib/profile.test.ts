@@ -249,6 +249,7 @@ describe('profileScreenView', () => {
     overrides: Partial<ProfileScreenInput> = {},
   ): ProfileScreenInput {
     return {
+      deleted: null,
       session: { ...idle, data: { user } },
       profile: { ...idle, data: profile },
       history: {
@@ -286,6 +287,20 @@ describe('profileScreenView', () => {
       }),
     );
     expect(view).toEqual({ status: 'signedOut' });
+  });
+
+  it('says what was deleted once the session is gone', () => {
+    const gone = { session: { ...idle, data: null } };
+    for (const wasGuest of [true, false]) {
+      expect(
+        profileScreenView(input({ ...gone, deleted: { wasGuest } })),
+      ).toEqual({ status: 'deleted', wasGuest });
+    }
+  });
+
+  it('shows a new session over an old deletion', () => {
+    const view = profileScreenView(input({ deleted: { wasGuest: true } }));
+    expect(view.status).toBe('ready');
   });
 
   it('loads with the guest strip while the first pages are pending', () => {

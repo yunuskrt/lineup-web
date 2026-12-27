@@ -33,6 +33,8 @@ export const PROFILE_STATES: Record<string, ProfileState> = {
   loading: { build: () => ({ status: 'loading', isGuest: false }) },
   'loading-guest': { build: () => ({ status: 'loading', isGuest: true }) },
   'signed-out': { build: () => ({ status: 'signedOut' }) },
+  deleted: { build: () => ({ status: 'deleted', wasGuest: false }) },
+  'deleted-guest': { build: () => ({ status: 'deleted', wasGuest: true }) },
   error: {
     build: () => ({ status: 'error', message: AUTH_ERROR_MESSAGES.network }),
   },

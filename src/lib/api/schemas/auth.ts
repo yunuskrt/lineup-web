@@ -42,6 +42,11 @@ export const upgradeGuestRequestSchema = z.object({
   handle: handleSchema,
 });
 
+// A guest has none; the server decides if it's right
+export const deleteAccountRequestSchema = z.object({
+  password: z.string().max(MAX_PASSWORD_LENGTH).optional(),
+});
+
 export const sessionSchema = z.object({
   user: userSchema,
 });

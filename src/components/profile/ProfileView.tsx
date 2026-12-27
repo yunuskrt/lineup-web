@@ -1,4 +1,8 @@
 import React from 'react';
+import DeleteAccount, {
+  type DeleteAccountProps,
+} from '@/components/profile/DeleteAccount';
+import DeletedNotice from '@/components/profile/DeletedNotice';
 import DuelRecord from '@/components/profile/DuelRecord';
 import GuestUpgrade from '@/components/profile/GuestUpgrade';
 import HistoryList from '@/components/profile/HistoryList';
@@ -10,18 +14,28 @@ import { PROFILE_FIGURES } from '@/components/profile/styles';
 import { BOARD, BOARD_SECTION } from '@/styles/classes';
 import type { ProfileScreenView } from '@/types/profile-screen';
 
-type Props = {
+type Props = Omit<DeleteAccountProps, 'isGuest'> & {
   view: ProfileScreenView;
+  onDeleteDismiss: () => void;
   onRetry: () => void;
   onShowMore: () => void;
 };
 
-const ProfileView = ({ view, onRetry, onShowMore }: Props) => {
+const ProfileView = ({
+  view,
+  isDeleting,
+  onDelete,
+  onDeleteDismiss,
+  onRetry,
+  onShowMore,
+}: Props) => {
   switch (view.status) {
     case 'loading':
       return <ProfileSkeleton isGuest={view.isGuest} />;
     case 'signedOut':
       return <ProfileNotice kind="signedOut" />;
+    case 'deleted':
+      return <DeletedNotice wasGuest={view.wasGuest} />;
     case 'error':
       return (
         <ProfileNotice kind="error" message={view.message} onRetry={onRetry} />
@@ -43,6 +57,14 @@ const ProfileView = ({ view, onRetry, onShowMore }: Props) => {
               history={view.history}
               more={view.more}
               onShowMore={onShowMore}
+            />
+          </div>
+          <div className={BOARD_SECTION}>
+            <DeleteAccount
+              isGuest={user.isGuest}
+              isDeleting={isDeleting}
+              onDelete={onDelete}
+              onDismiss={onDeleteDismiss}
             />
           </div>
         </div>

@@ -195,6 +195,7 @@ Paths are the backend's own. Since W35a the browser calls them under `/api` on t
 | 4 | `auth.continueAsGuest` | `POST /auth/guest` | — | `Session` (guest) |
 | 5 | `auth.upgradeGuest` | `POST /auth/upgrade` | `UpgradeGuestRequest` | `Session` (same user id, `isGuest: false`) |
 | 6 | `auth.signOut` | `POST /auth/sign-out` | — | none (`data` empty) |
+| 6a | `auth.deleteAccount` | `POST /auth/delete-account` | `DeleteAccountRequest` | none (`data` empty) (backend B44b). Clears the session cookie |
 | 7 | `catalog.getFilterOptions` | `GET /catalog/filter-options` | — | `FilterOptions` |
 | 8 | `catalog.getPlayerDirectory` | `GET /catalog/players` | — | `PlayerDirectory` |
 | 8a | `catalog.getOverview` | `GET /catalog/overview` | — | `CatalogOverview` (backend R7) |
@@ -219,6 +220,7 @@ Better Auth (B10) mounts its own routes. Calls 1–6 may map onto them rather th
 | `SignInRequest` | `email` (valid email), `password` (8–128 chars) |
 | `SignUpRequest` | `email`, `password` (8–128), `handle` (trimmed, 3–24 chars) |
 | `UpgradeGuestRequest` | same as `SignUpRequest` |
+| `DeleteAccountRequest` | `password` (at most 128 chars), optional. Required for an account; a guest sends `{}` (backend B44b) |
 | `SoloStartRequest` | `Filters` plus optional `matchId` (backend R13) and optional `practice` (backend R14; they combine). The filters stay required; with `matchId` the server ignores them and offers that exact match. Pro only while `PRO_ENABLED` is on |
 | `SoloGuessRequest` | `sessionId` (id), `guess` (trimmed, 1–64 chars) |
 | `HistoryQuery` | `cursor` (id or `null`), `limit` (integer 1–50; web default 20) |
@@ -371,6 +373,7 @@ The `Filters` request is unchanged. The web sends at most one competition id; th
 | `signIn` | `invalid_input` (bad form), `unauthorized` (wrong credentials) |
 | `signUp` | `invalid_input` (bad form, or **handle taken**) |
 | `upgradeGuest` | `invalid_input` (bad form, handle taken), `unauthorized` (no session), `forbidden` (already registered) |
+| `deleteAccount` | `unauthorized` (no session, never a wrong password), `invalid_input` (password missing or wrong: "That password is incorrect."), `rate_limited` + `retryAfterMs` (5 per 15 minutes) |
 | `findMatch` | `unauthorized`, `forbidden` + `reason: 'pro_required'` (Free with `practice`: "Practice needs Pro.", also when `matchId` is sent, R14; Free with `matchId` alone: "Picking a match needs Pro.", R13; both checked before the cap), `not_found` (`matchId` not in the game: unknown, outside the pool or the showcase; "That match isn't in the game."), `forbidden` + `reason: 'daily_cap'` + `retryAfterMs` (to the next UTC midnight; the first check, so it wins over `empty_pool`, backend R11), `invalid_input`, `empty_pool` + `emptyBecause` |
 | `chooseSide` | `not_found`, `forbidden` (side already chosen), `forbidden` + `reason: 'daily_cap'` + `retryAfterMs` (checked and counted in one step, so two tabs can't both take the fifth run) |
 | `getAllowance` | `unauthorized` |

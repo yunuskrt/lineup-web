@@ -7,16 +7,24 @@ import {
 } from '@tanstack/react-query';
 import { getApiClient } from '@/lib/api';
 import { isSessionLost } from '@/lib/api/session-loss';
-import { apiErrorOf, unwrap } from '@/lib/api/unwrap';
+import { ApiRequestError, apiErrorOf, unwrap } from '@/lib/api/unwrap';
 import { signUpTarget } from '@/lib/auth';
+import { playerChangedError, SIGNED_OUT_ERROR } from '@/lib/delete-account';
 import { reportError } from '@/lib/observability/reporter';
+import { clearOpenRun } from '@/lib/practice';
 import {
   HISTORY_QUERY_KEY,
   PROFILE_QUERY_KEY,
   SOLO_ALLOWANCE_QUERY_KEY,
 } from '@/lib/query-keys';
 import type { ApiError } from '@/types/api';
-import type { Session, SignInRequest, SignUpRequest } from '@/types/auth';
+import type {
+  DeleteAccountRequest,
+  DeletedAccount,
+  Session,
+  SignInRequest,
+  SignUpRequest,
+} from '@/types/auth';
 
 export const SESSION_QUERY_KEY = ['session'] as const;
 
@@ -117,5 +125,45 @@ export function useSignOut() {
   return useMutation({
     mutationFn: async () => unwrap(await getApiClient().auth.signOut()),
     onSuccess: () => clearSession(queryClient),
+  });
+}
+
+// Another tab may have changed who is signed in
+async function assertStillSignedIn(shown: Session | null): Promise<void> {
+  const session = unwrap(await getApiClient().auth.getSession());
+  if (!session) throw new ApiRequestError(SIGNED_OUT_ERROR);
+  const { id, isGuest, handle } = session.user;
+  if (id !== shown?.user.id || isGuest !== shown.user.isGuest) {
+    throw new ApiRequestError(playerChangedError(handle));
+  }
+}
+
+// A lost answer: with no session left, it did work
+async function isSessionGone(): Promise<boolean> {
+  const result = await getApiClient().auth.getSession();
+  return result.success && result.data === null;
+}
+
+export async function deleteAccount(
+  queryClient: QueryClient,
+  request: DeleteAccountRequest,
+): Promise<DeletedAccount> {
+  const shown = currentSession(queryClient);
+  await assertStillSignedIn(shown);
+
+  const result = await getApiClient().auth.deleteAccount(request);
+  const isLost = !result.success && result.error.code === 'network';
+  if (!isLost || !(await isSessionGone())) unwrap(result);
+
+  clearSession(queryClient);
+  clearOpenRun();
+  return { wasGuest: shown?.user.isGuest ?? false };
+}
+
+export function useDeleteAccount() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (request: DeleteAccountRequest) =>
+      deleteAccount(queryClient, request),
   });
 }

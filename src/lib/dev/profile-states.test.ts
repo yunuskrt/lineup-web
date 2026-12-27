@@ -14,6 +14,8 @@ const EXPECTED_STATES = [
   'loading',
   'loading-guest',
   'signed-out',
+  'deleted',
+  'deleted-guest',
   'error',
   'empty',
   'guest',

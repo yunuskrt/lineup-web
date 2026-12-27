@@ -1,5 +1,6 @@
 import type { ApiResult } from '@/types/api';
 import type {
+  DeleteAccountRequest,
   GatewayToken,
   Session,
   SignInRequest,
@@ -33,6 +34,8 @@ export interface AuthApi {
   continueAsGuest(): Promise<ApiResult<Session>>;
   upgradeGuest(request: UpgradeGuestRequest): Promise<ApiResult<Session>>;
   signOut(): Promise<ApiResult<void>>;
+  // At once and for good, on every device
+  deleteAccount(request: DeleteAccountRequest): Promise<ApiResult<void>>;
   // For the socket handshake only
   // In a run the server is awake: the short limit
   getGatewayToken(isInRun: boolean): Promise<ApiResult<GatewayToken>>;
