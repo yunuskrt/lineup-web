@@ -132,3 +132,4 @@ Not Started
 - W35a Vercel Proxy: /api to Render, secret header, build guard, no cache.
 - W35b Sleeping Server: 60 s wake limit, wake notice, restart wording.
 - W33 Observability: Sentry error reports, error screens, visit counter.
+- Fix Update Next.js: 16.3.6 to 16.5.3, security fixes, no code changes.
