@@ -95,7 +95,7 @@ For later data changes, load and check them on `ingest` first, then repeat steps
 - [x] 35b. [web] **Update Next.js** from 16.3.6 to 16.5.3 or newer, as its own fix. `npm audit` lists security problems in 16.3.6, two of them critical. Our code doesn't use the features they are in (image optimization, `use cache`), so the risk looks low.
   - update `eslint-config-next` to the same version
   - read the release notes first, then run every check before the push. Staging and production deploy together, so look at both right after
-- [ ] 36. [web] W33b Launch basics. The privacy page must say that IP addresses are stored, and name Sentry as a service that receives error reports.
+- [x] 36. [web] W33b Launch basics. The privacy page must say that IP addresses are stored, and name Sentry as a service that receives error reports.
   - the route is `POST /auth/delete-account`; see "Deleting an account (B44b)" in `../lineup-backend/context/api-contract.md`. An account sends `{ "password": "..." }`, a guest sends `{}`. Success clears the cookie
   - a wrong password is `invalid_input`, not `unauthorized`, so don't set `isCredentialCheck`. 5 tries per 15 minutes, then `rate_limited`
   - the screen says: immediate, can't be undone, no email is sent. Deleted: account, email, handle, password, sign-ins on every device, stats and solo games. Kept: duels, without the player's name or what they typed. Deleting during a duel forfeits it

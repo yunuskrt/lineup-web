@@ -90,4 +90,4 @@ Each line comes from the code, `../lineup-backend` or the checklist (step 36). *
 - **The staging rule reads `NEXT_PUBLIC_SENTRY_ENVIRONMENT`,** which already says `staging` there. No new setting
 - **Two lines the table lacked:** the server remembers IP addresses and the email tried at sign-in for up to an hour, in memory only (rate limits). Practice runs aren't saved
 - **The checked lines:** Vercel's log keeps a request for 1 hour on Hobby, with the page and browser. Its firewall page also groups the past day's requests by IP address, so the page says that (found in review). Render's keeps 7 days, and our own lines in it hold no address; its request log, which does, needs a Pro workspace. Render and Neon are in Frankfurt, Sentry in the EU, and Vercel serves worldwide. No service sets a cookie of its own. All six licences match
-
+- **Checked on staging after the push** (2026-12-27): both pages, the icons, the preview address and the rule for search engines. The user saw the picture in a chat app and the icon in the tab. Production has the same tags without that rule
