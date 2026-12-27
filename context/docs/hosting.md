@@ -82,7 +82,7 @@ When something breaks in a player's browser, Sentry gets a report. Nothing is do
 
 - **Not reported:** answers the backend gave on purpose, a lost connection, a sleeping server, browser extensions
 - **Limits:** in one open page, the same problem once an hour and 10 reports in all. A reload starts the count again. An ad blocker can stop them all
-- **Source maps are public,** so Sentry can show our real files. The repo is public too
+- **Source maps are public,** so Sentry can show our real files. The repo is public too. In both Vercel projects, **Settings → Deployment Protection → Protected Source Maps** must stay off
 
 ## Visits
 
@@ -95,6 +95,7 @@ Look in Sentry first, `lineup-web` for the browser and `lineup-backend` for the 
 | What you see | Cause |
 | --- | --- |
 | The build stops and names a variable | That variable is missing or wrong |
+| Sentry shows names like `0s_cwrfuj-eo9.js` instead of our files | Protected Source Maps is on in Vercel |
 | Every sign-in says "Request refused." | The Vercel address and `WEB_APP_URL` on Render differ |
 | Players see "Too many attempts" straight away, or `auth_sessions.ip_address` starts with `10.` | `PROXY_SECRET` differs between Vercel and Render |
 | Everything works except duels | The backend's signing key was made with another secret. See `deployment.md`, The signing key |

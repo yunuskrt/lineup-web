@@ -142,6 +142,7 @@ I give the exact clicks when we get there, one at a time. The DSN is never paste
 - **More files than planned:** `sentry-event.ts` (the allowlist) and `visits.ts` in `src/lib/observability/`, `src/components/providers/VisitCounter.tsx`, and `src/styles/fonts.ts`, because the global error page needs the same fonts as the root layout
 - **The limits count per open page:** the once-an-hour rule is kept in memory, so a reload starts it again
 - **Found in the review:** in Firefox and Safari an error with a very short text could lose stack lines, or its whole report. Fixed, with a test
+- **Vercel refused the source maps at first (403).** Its Protected Source Maps option had to be switched off in both projects
 - **Vercel's counter ignores automated browsers,** so on staging the visit check needs a person, not Playwright
 
 **Results on this Mac** (2026-12-27; production build in a copy, a stand-in backend and a fake Sentry):
@@ -152,6 +153,12 @@ I give the exact clicks when we get there, one at a time. The DSN is never paste
 - With Sentry frozen or blocked, the duel goes on. After a crash in a duel, Reload brings the player back into it
 - The source maps lead to the real file and line, and `PROXY_SECRET`'s value is in no published file
 - Vercel's own script, run locally, sends `/play/duel` for `/play/duel?room=K7QM2X#top`
-- Still open: the staging check, after the push
+
+**Results on staging** (2026-12-27, commit `8f18476`):
+
+- A home page broken on purpose sent one report. It arrived as `staging` with the right commit, and Sentry showed `landing.ts` line 30
+- The planted player name, email and room code were not in it. The user read the report in Sentry and found nothing private, and the email came
+- A visit to `/?room=K7QM2X` was counted as `/`, without the code
+- Both sites: `staging` and `production` are the right way round, and all source maps on the home page open
 
 ## History

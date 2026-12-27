@@ -87,7 +87,7 @@ For later data changes, load and check them on `ingest` first, then repeat steps
 - [x] 33. [backend] B44b Account deletion. Checked on staging; it goes live on production with step 34.
   - Render doesn't deploy staging by itself after a push, although Auto-Deploy is On Commit. Until that's fixed, after every backend push: staging service, Manual Deploy, Deploy latest commit
 - [x] 34. [me] Deploy the backend's `main` to production on Render by hand. Production doesn't deploy by itself, and step 36 needs account deletion live.
-- [ ] 35. [web] W33 Observability.
+- [x] 35. [web] W33 Observability. Live on both; one test report and one visit checked on staging.
   - in the web's own Sentry project (`lineup-web`), switch on "Prevent Storing of IP Addresses"
   - use the backend's names: environments `staging` and `production`, the git commit as the release
   - never send an error's own text, IP or email addresses, cookies, tokens, request bodies, ids, squad names or guesses. Sentry's browser defaults collect more, so check what really leaves the browser
@@ -105,6 +105,8 @@ For later data changes, load and check them on `ingest` first, then repeat steps
   - privacy page, guests: one who never played is deleted once the sign-in expires. One who played is kept until they delete themselves
   - privacy page, after a deletion: traces can remain up to 6 hours in Neon's restore history and 7 days in Render's logs
   - privacy page, Sentry: gets the backend's error reports, without the error's text or any player data
+  - privacy page, Sentry for the web: the browser sends its own reports, with the error's class, our file and line, and the page. The request itself shows Sentry the browser's name and version and the IP address, which it is told not to store
+  - privacy page, Vercel: counts page views with the page, the site they came from, rough location, browser, system and device type. No cookies, and a visitor's hash is dropped after 24 hours
 - [ ] 37. [web] W34 E2E tests, run on staging. Never run them against `production`.
 - [ ] 37b. [me] **READMEs:** rewrite the `README.md` of `lineup-web`, `lineup-backend`, `lineup-scraper` and `lineup-mobile`. The web and backend ones include their live addresses, from steps 26 and 20.
 - [ ] 37c. [me] **Clear the test data from production,** before anyone else has the link: later, the same script would delete real visitors too.

@@ -49,7 +49,7 @@ This todo file is for developer-side use. It is also only generated for the web 
 - [x] **Phase W30 — Socket Client**: Real Socket.IO connection, protocol version and reconnect handling. → needs B36
 - [x] **Phase W31 — Duel Wiring**: Browser vs browser duel, end to end on real server events. → needs B41
 - [x] **Phase W35 — Deployment**: Vercel without a custom domain: `/api` rewrite to the backend, a separate socket URL, and a production build that refuses mock mode. → needs B45
-- [ ] **Phase W33 — Observability**: Sentry, error boundaries and gameplay analytics events.
+- [x] **Phase W33 — Observability**: Sentry, error boundaries and gameplay analytics events.
 - [ ] **Phase W33b — Launch Basics**: Account deletion screen, privacy page, credits, favicon and link preview image. → needs B44b
 - [ ] **Phase W34 — E2E Suite**: Playwright flows on staging, including a two-browser-context duel. → needs B45, W35
 
