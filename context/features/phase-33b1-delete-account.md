@@ -88,4 +88,5 @@ A player can delete their account, or their guest profile, from `/profile`. Some
   - On opening, Keep takes focus without scrolling, or a very short screen hid the title
   - `?state=deleted` and `?state=deleted-guest` added to `/profile`; the loading placeholders of `/profile` and `/sign-in` hold room for the new parts
   - Before deleting, the server is asked who is signed in (found in review). Another tab could have changed the player: the server then deleted that one, and the page said the account was gone. Now nothing is sent, and the dialog says "You're playing as {name} now, so nothing was deleted." The page catches up when the dialog closes
-  - "Too many tries" couldn't be checked locally (the dev backend has its limits off): checked on staging after the push
+  - "Too many tries" was checked on a second local backend with its limits on (2026-12-27): five refusals, then "Try again in 15 minutes." Staging keeps its limits off for testing, so it can't show this
+  - Checked on staging after the push: a wrong password, deleting an account, deleting a guest during a duel, and the opponent's forfeit win

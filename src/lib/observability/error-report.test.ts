@@ -162,7 +162,7 @@ describe('pageOf', () => {
           .replace(/\/page\.tsx$/, ''),
       )
       .map((path) => path || '/');
-    expect(pages).toHaveLength(8);
+    expect(pages).toHaveLength(10);
     for (const page of pages) expect(pageOf(page)).toBe(page);
   });
 

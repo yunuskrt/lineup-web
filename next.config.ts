@@ -10,6 +10,8 @@ const nextConfig: NextConfig = {
   env: {
     // Names the deploy an error came from
     NEXT_PUBLIC_RELEASE: process.env.VERCEL_GIT_COMMIT_SHA,
+    // For link previews; set by Vercel
+    NEXT_PUBLIC_SITE_HOST: process.env.VERCEL_PROJECT_PRODUCTION_URL,
   },
   experimental: {
     // A restored dev cache served stale Tailwind CSS

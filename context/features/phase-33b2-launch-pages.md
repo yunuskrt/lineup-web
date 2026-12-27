@@ -2,7 +2,7 @@
 
 ## Status
 
-Not Started
+Completed
 
 ## Goals
 
@@ -80,3 +80,14 @@ Each line comes from the code, `../lineup-backend` or the checklist (step 36). *
   4. **Every privacy line** compared once more with the code it describes
   5. **Staging, after the push:** the preview tags name the right address, and the picture shows when the link is pasted into a chat app
   6. `npm run lint`, `npx tsc --noEmit`, `npm test`, `npm run build`
+
+**Deviations recorded during implementation**
+
+- **`TextPage.tsx` has a partner, `TextSection.tsx`:** one component per file. `FooterLinks`, `PrivacyNote` and `NewTabLink` are new too, and `ForgotPassword` now uses `NewTabLink`
+- **The Privacy link under the sign-up form opens in a new tab,** so a half-filled form isn't lost
+- **`apple-icon.png` fills its whole square,** without the tab icon's outline: iOS rounds the corners itself
+- **`NEXT_PUBLIC_SITE_HOST` in `next.config.ts`** copies `VERCEL_PROJECT_PRODUCTION_URL` at build. Read at run time, pages rendered on request could name the wrong address
+- **The staging rule reads `NEXT_PUBLIC_SENTRY_ENVIRONMENT`,** which already says `staging` there. No new setting
+- **Two lines the table lacked:** the server remembers IP addresses and the email tried at sign-in for up to an hour, in memory only (rate limits). Practice runs aren't saved
+- **The checked lines:** Vercel's log keeps a request for 1 hour on Hobby, with the page and browser. Its firewall page also groups the past day's requests by IP address, so the page says that (found in review). Render's keeps 7 days, and our own lines in it hold no address; its request log, which does, needs a Pro workspace. Render and Neon are in Frankfurt, Sentry in the EU, and Vercel serves worldwide. No service sets a cookie of its own. All six licences match
+

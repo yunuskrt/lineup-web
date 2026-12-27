@@ -24,9 +24,11 @@ export type PageAddress = { origin: string; pathname: string };
 const ROUTES: readonly string[] = [
   '/',
   '/archive',
+  '/credits',
   '/play',
   '/play/duel',
   '/play/solo',
+  '/privacy',
   '/pro',
   '/profile',
   '/sign-in',

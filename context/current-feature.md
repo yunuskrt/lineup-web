@@ -135,3 +135,4 @@ Not Started
 - Fix Update Next.js: 16.3.6 to 16.5.3, security fixes, no code changes.
 - Fix Update Packages: npm audit fix, zod, ws, dev tools, 0 problems left.
 - W33b1 Delete Account: /profile dialog, session check, forgot password.
+- W33b2 Launch Pages: /privacy, /credits, icon, link preview, noindex.

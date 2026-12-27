@@ -26,8 +26,10 @@ const AuthSkeleton = ({ mode }: Props) => {
             <FieldSkeleton hasHint={false} />
             <div className={`h-12 w-full sm:w-36 ${SKELETON}`} />
           </div>
-          {/* The forgotten-password line: three rows, then two */}
-          {isSignUp ? null : (
+          {/* The privacy line, or the forgotten-password rows */}
+          {isSignUp ? (
+            <div className={`h-5 ${SKELETON}`} />
+          ) : (
             <div className={`h-15 min-[400px]:h-10 ${SKELETON}`} />
           )}
         </div>

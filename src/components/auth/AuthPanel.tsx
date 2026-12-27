@@ -6,6 +6,7 @@ import AuthSkeleton from '@/components/auth/AuthSkeleton';
 import ContinueAsGuest from '@/components/auth/ContinueAsGuest';
 import ForgotPassword from '@/components/auth/ForgotPassword';
 import ModeSwitch from '@/components/auth/ModeSwitch';
+import PrivacyNote from '@/components/auth/PrivacyNote';
 import SignedInPanel from '@/components/auth/SignedInPanel';
 import SignInForm from '@/components/auth/SignInForm';
 import SignUpForm from '@/components/auth/SignUpForm';
@@ -82,7 +83,7 @@ const AuthPanel = ({ mode }: Props) => {
         <div className={AUTH_FORM}>
           <ModeSwitch mode={mode} />
           {mode === 'sign-in' ? <SignInForm /> : <SignUpForm />}
-          {mode === 'sign-in' ? <ForgotPassword /> : null}
+          {mode === 'sign-in' ? <ForgotPassword /> : <PrivacyNote />}
         </div>
       </div>
       {user ? null : (
