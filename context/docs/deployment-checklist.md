@@ -76,18 +76,23 @@ For later data changes, load and check them on `ingest` first, then repeat steps
 
 ## F. Check the real URL
 
-- [ ] 28. [me] Guest play and reload, then sign up, sign out and sign in. In Neon `production`, the newest `auth_sessions.ip_address` is your own address.
-- [ ] 29. [me] A solo run, with crests and photos showing, that then appears on the profile.
-- [ ] 30. [me] A duel on two devices, then a private room.
+- [x] 28. [me] Guest play and reload, then sign up, sign out and sign in. In Neon `production`, the newest `auth_sessions.ip_address` is your own address.
+- [x] 29. [me] A solo run, with crests and photos showing, that then appears on the profile.
+- [x] 30. [me] A duel on two devices, then a private room.
 
 ## G. Before sharing the link
 
-- [ ] 31. [me] Create a Sentry account, on the free plan.
-- [ ] 32. [backend] B44 Observability.
+- [x] 31. [me] Create a Sentry account, on the free plan.
+- [x] 32. [backend] B44 Observability. Checked on staging; it goes live on production with step 34.
 - [ ] 33. [backend] B44b Account deletion.
+  - Render doesn't deploy staging by itself after a push, although Auto-Deploy is On Commit. Until that's fixed, after every backend push: staging service, Manual Deploy, Deploy latest commit
 - [ ] 34. [me] Deploy the backend's `main` to production on Render by hand. Production doesn't deploy by itself, and step 36 needs account deletion live.
 - [ ] 35. [web] W33 Observability.
-- [ ] 36. [web] W33b Launch basics. The privacy page must say that IP addresses are stored.
+  - in the web's own Sentry project (`lineup-web`), switch on "Prevent Storing of IP Addresses"
+  - use the backend's names: environments `staging` and `production`, the git commit as the release
+  - never send an error's own text, IP or email addresses, cookies, tokens, request bodies, ids, squad names or guesses. Sentry's browser defaults collect more, so check what really leaves the browser
+  - don't report expected answers: wrong password, rate limit, not found, not your turn
+- [ ] 36. [web] W33b Launch basics. The privacy page must say that IP addresses are stored, and name Sentry as a service that receives error reports.
 - [ ] 37. [web] W34 E2E tests, run on staging. Never run them against `production`.
 - [ ] 37b. [me] **READMEs:** rewrite the `README.md` of `lineup-web`, `lineup-backend`, `lineup-scraper` and `lineup-mobile`. The web and backend ones include their live addresses, from steps 26 and 20.
 - [ ] 37c. [me] **Clear the test data from production,** before anyone else has the link: later, the same script would delete real visitors too.

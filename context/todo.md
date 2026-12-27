@@ -48,7 +48,7 @@ This todo file is for developer-side use. It is also only generated for the web 
 - [x] **Phase W32 — Profile Wiring**: Real history and stats with guest-to-account upgrade preserved. → needs B34
 - [x] **Phase W30 — Socket Client**: Real Socket.IO connection, protocol version and reconnect handling. → needs B36
 - [x] **Phase W31 — Duel Wiring**: Browser vs browser duel, end to end on real server events. → needs B41
-- [ ] **Phase W35 — Deployment**: Vercel without a custom domain: `/api` rewrite to the backend, a separate socket URL, and a production build that refuses mock mode. → needs B45
+- [x] **Phase W35 — Deployment**: Vercel without a custom domain: `/api` rewrite to the backend, a separate socket URL, and a production build that refuses mock mode. → needs B45
 - [ ] **Phase W33 — Observability**: Sentry, error boundaries and gameplay analytics events.
 - [ ] **Phase W33b — Launch Basics**: Account deletion screen, privacy page, credits, favicon and link preview image. → needs B44b
 - [ ] **Phase W34 — E2E Suite**: Playwright flows on staging, including a two-browser-context duel. → needs B45, W35
@@ -100,9 +100,9 @@ Copied from `lineup-backend/context/todo.md` on 2026-12-26. That file is the liv
 - [x] **Phase B21 — Guessability Gate**: Built in the scraper repo as S13.
 - [x] **Phase B22 — Pool QA Report**: Built in the scraper repo, inside the S19 dashboard.
 - [x] **Phase B26 — Indexes & Performance**: Measure the pool query, which reloads every match per solo start, on real data; cache or index it.
-- [ ] **Phase B44 — Observability**: Sentry, structured logs, health checks and draw-rate instrumentation.
+- [x] **Phase B44 — Observability**: Sentry, structured logs, health checks and draw-rate instrumentation.
 - [ ] **Phase B44b — Account Basics**: Account deletion. Password reset waits for a custom domain (Deferred).
-- [ ] **Phase B45 — Deployment**: No custom domain: `COOKIE_DOMAIN` unset, `WEB_APP_URL` on Vercel, real client IPs behind the web proxy. Email off without a key: `RESEND_API_KEY` optional in production, `MAIL_FROM` required only with it, and a no-op mailer that logs no address or link. Host with `migrate deploy` before start, staging env, `production` data load with its own public `images` bucket and `ASSET_BASE_URL` pointing at it (real crests, photos and logos shown), unsaved games flushed on shutdown.
+- [x] **Phase B45 — Deployment**: No custom domain: `COOKIE_DOMAIN` unset, `WEB_APP_URL` on Vercel, real client IPs behind the web proxy. Email off without a key: `RESEND_API_KEY` optional in production, `MAIL_FROM` required only with it, and a no-op mailer that logs no address or link. Host with `migrate deploy` before start, staging env, `production` data load with its own public `images` bucket and `ASSET_BASE_URL` pointing at it (real crests, photos and logos shown), unsaved games flushed on shutdown.
 - [ ] **Phase B46 — Redis Swap**: Move queue, sessions and rate limits to Upstash behind the same interfaces. Optional: only for a second instance.
 
 ---
