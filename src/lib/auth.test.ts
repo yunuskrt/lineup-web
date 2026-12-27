@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { WAKING_ERROR } from '@/lib/api/http/transport';
 import {
   signInRequestSchema,
   signUpRequestSchema,
@@ -50,6 +51,10 @@ describe('authErrorMessage', () => {
     expect(authErrorMessage(apiError('server_error'))).toBe(
       AUTH_ERROR_MESSAGES.serverError,
     );
+  });
+
+  it('says a waking server is waking, not unreachable', () => {
+    expect(authErrorMessage(WAKING_ERROR)).toBe(WAKING_ERROR.message);
   });
 
   it('rounds the retry delay up to whole seconds', () => {

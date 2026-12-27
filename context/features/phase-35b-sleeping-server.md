@@ -2,7 +2,7 @@
 
 ## Status
 
-Not Started
+Completed
 
 ## Goals
 
@@ -29,7 +29,7 @@ The free server sleeps after 15 quiet minutes and took 25 to 31 s to answer its 
 
 ## Decisions
 
-D1 confirmed by the user (2026-12-27). D2 and D3 to confirm at `/feature load`:
+D1 confirmed by the user (2026-12-27). D2 and D3 taken as recommended at `/feature load`, no objection:
 
 - **D1. Nothing keeps the server awake.** The two services share 750 free hours a month, and a pinger would use them up
 - **D2. The notice waits 4 s.** Early enough to explain the wait, late enough that a normal slow answer doesn't show it
@@ -44,7 +44,7 @@ D1 confirmed by the user (2026-12-27). D2 and D3 to confirm at `/feature load`:
 ## Notes
 
 - **Scope:** what a player sees while the server wakes or after it restarts
-- **Depends on:** W35a, whose proxy sends `accept: application/json`. **Next:** checklist step 24
+- **Depends on:** W35a (done, `43cff6d`), whose proxy sends `accept: application/json`. **Next:** checklist step 24
 - **Constraints:**
   - the notice explains a wait and decides nothing. The game clock is untouched
   - `coding-standards-web.md`: the component template, comments of at most 75 characters
@@ -59,5 +59,20 @@ D1 confirmed by the user (2026-12-27). D2 and D3 to confirm at `/feature load`:
   - a local backend restarted during a two-browser duel: both players reach a gate with a way back
   - the notice at 320 px and on a desktop width, and read by a screen reader once
   - on Vercel: checklist step 25
+
+**Deviations recorded during implementation:**
+
+- **60 s is the default limit**, and the five requests of a solo run opt into 10 s with `isInRun`. A request added later is then safe by default
+- **`authErrorMessage`** (`src/lib/auth.ts`) replaced every `network` message with its own, so it now lets "Lineup is waking up. Try again in a moment." through
+- **`WakeNotice` has an optional `isShown`**, only for the preview on `/dev/components`
+- **A failed reconnect in the middle of a duel** said "Couldn't start the duel". It now says "Duel connection closed" (`use-duel.ts`). Found by the restart test; on Render it is unlikely, because the restart message never arrives there
+- **On `/play` the notice covers the middle of the step indicator** while it shows. Clicks pass through, and the pinned bar and the guess input stay clear
+- **The pretend sleep was 26 s for the guest start and the duel**, not 30 s: the local Next server drops a proxied request after 30 s. Vercel allows 120 s, so step 25 checks the real wake-up
+- **The restart test used a second local backend**, restarted three ways: a clean stop, a cut connection, and a cut connection with 9 s down. Each time both players reached "The duel ended while you were away" with Play again and View profile, after 4 to 16 s. The clean stop needs one Try again first
+- **The token request of a mid-duel reconnect keeps 10 s** and never shows the notice: `getGatewayToken(isInRun)`. Found in review; it had the 60 s limit, so a stuck reconnect could outlast the 20 s window
+- **Known limit, left as is:** a side pick or a practice run left alone for over 15 minutes can outlast the server. The next call gives up after 10 s with "Couldn't reach Lineup", and once the server is awake it says the run no longer exists
+- **Known limit, left as is:** a page's own requests are tried three times, so a server that never answers at all takes about three minutes to show its error
+- **Restart test repeated after that fix:** both players reach the gate after about 6 s, and with a token request that never answers, "Duel connection closed" with Try again after about 13 s. No notice in a duel
+- **Not checked with a real screen reader:** the notice is one `role="status"` region that is always on the page, and only its text changes
 
 ## History

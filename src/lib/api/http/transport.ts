@@ -1,12 +1,25 @@
 import type { z } from 'zod';
 import { apiResultSchema } from '@/lib/api/schemas/result';
+import { trackSlow } from '@/lib/api/slow-requests';
 import type { ApiError, ApiResult } from '@/types/api';
 
-const REQUEST_TIMEOUT_MS = 10_000;
+// A sleeping server took 25 to 31 s to answer (B45d)
+export const WAKE_TIMEOUT_MS = 60_000;
+// Awake during a run, so a stuck guess shows fast
+export const RUN_TIMEOUT_MS = 10_000;
 
 export const NETWORK_ERROR: ApiError = {
   code: 'network',
   message: "Can't reach Lineup. Check your connection.",
+  retryAfterMs: null,
+};
+
+// What a host answers while the server isn't up yet
+const WAKING_STATUSES: readonly number[] = [502, 503, 504];
+
+export const WAKING_ERROR: ApiError = {
+  code: 'network',
+  message: 'Lineup is waking up. Try again in a moment.',
   retryAfterMs: null,
 };
 
@@ -27,6 +40,8 @@ export type RequestOptions = {
   body?: unknown;
   query?: Record<string, QueryValue>;
   cache?: RequestCacheMode;
+  // Sent only mid-run: never the call that wakes the server
+  isInRun?: boolean;
 };
 
 export type Transport = <S extends z.ZodType>(
@@ -52,6 +67,7 @@ function initOf(
   method: HttpMethod,
   body: unknown,
   cache: RequestCacheMode,
+  timeoutMs: number,
 ): RequestInit {
   const hasBody = body !== undefined;
   return {
@@ -60,7 +76,7 @@ function initOf(
     cache,
     headers: hasBody ? { 'Content-Type': 'application/json' } : undefined,
     body: hasBody ? JSON.stringify(body) : undefined,
-    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+    signal: AbortSignal.timeout(timeoutMs),
   };
 }
 
@@ -78,6 +94,11 @@ function parseJson(text: string): { value: unknown } | null {
   }
 }
 
+async function readAnswer(url: string, init: RequestInit) {
+  const response = await fetch(url, init);
+  return { status: response.status, text: await response.text() };
+}
+
 export function createTransport(baseUrl: string): Transport {
   return async function request<S extends z.ZodType>(
     method: HttpMethod,
@@ -85,19 +106,25 @@ export function createTransport(baseUrl: string): Transport {
     dataSchema: S,
     options: RequestOptions = {},
   ): Promise<ApiResult<z.output<S>>> {
+    const { body, query, cache = 'no-store', isInRun = false } = options;
+    const timeoutMs = isInRun ? RUN_TIMEOUT_MS : WAKE_TIMEOUT_MS;
     let text: string;
+    let status: number;
     try {
-      const response = await fetch(
-        urlOf(baseUrl, path, options.query),
-        initOf(method, options.body, options.cache ?? 'no-store'),
+      const answer = readAnswer(
+        urlOf(baseUrl, path, query),
+        initOf(method, body, cache, timeoutMs),
       );
-      text = await response.text();
+      ({ text, status } = await (isInRun ? answer : trackSlow(answer)));
     } catch {
       return { success: false, error: NETWORK_ERROR };
     }
 
     const json = parseJson(text);
     if (!json) {
+      if (WAKING_STATUSES.includes(status)) {
+        return { success: false, error: WAKING_ERROR };
+      }
       reportDrift(`${method} ${path}`, ['not JSON']);
       return { success: false, error: BAD_RESPONSE_ERROR };
     }

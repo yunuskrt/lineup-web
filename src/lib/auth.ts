@@ -1,4 +1,5 @@
 import type { z } from 'zod';
+import { WAKING_ERROR } from '@/lib/api/http/transport';
 import {
   MAX_HANDLE_LENGTH,
   MAX_PASSWORD_LENGTH,
@@ -37,7 +38,9 @@ export const AUTH_ERROR_MESSAGES = {
 export function authErrorMessage(error: ApiError): string {
   switch (error.code) {
     case 'network':
-      return AUTH_ERROR_MESSAGES.network;
+      return error.message === WAKING_ERROR.message
+        ? error.message
+        : AUTH_ERROR_MESSAGES.network;
     case 'server_error':
       return AUTH_ERROR_MESSAGES.serverError;
     case 'rate_limited':

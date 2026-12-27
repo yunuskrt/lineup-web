@@ -7,6 +7,7 @@ import QuitDialog, {
   SOLO_QUIT_COPY,
   type QuitDialogCopy,
 } from '@/components/game/QuitDialog';
+import WakeNotice from '@/components/shell/WakeNotice';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -364,6 +365,26 @@ const LoadingAndEmptySection = ({}: LoadingAndEmptySectionProps) => {
   );
 };
 
+type WakeNoticeSectionProps = {};
+
+const WakeNoticeSection = ({}: WakeNoticeSectionProps) => {
+  const [isShown, setIsShown] = useState(false);
+
+  return (
+    <Section title="Wake notice">
+      <Row>
+        <Button
+          variant="secondary"
+          onClick={() => setIsShown((shown) => !shown)}
+        >
+          {isShown ? 'Hide the notice' : 'Show the notice'}
+        </Button>
+      </Row>
+      <WakeNotice isShown={isShown} />
+    </Section>
+  );
+};
+
 type ComponentsPreviewProps = {};
 
 export const ComponentsPreview = ({}: ComponentsPreviewProps) => {
@@ -377,6 +398,7 @@ export const ComponentsPreview = ({}: ComponentsPreviewProps) => {
       <AvatarsSection />
       <DialogsSection />
       <LoadingAndEmptySection />
+      <WakeNoticeSection />
     </>
   );
 };

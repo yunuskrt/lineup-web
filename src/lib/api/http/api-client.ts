@@ -47,7 +47,8 @@ export function createHttpApiClient(baseUrl: string): ApiClient {
         request('POST', '/auth/upgrade', sessionSchema, { body }),
       signOut: async () =>
         toVoid(await request('POST', '/auth/sign-out', z.null())),
-      getGatewayToken: () => request('GET', '/auth/token', gatewayTokenSchema),
+      getGatewayToken: (isInRun) =>
+        request('GET', '/auth/token', gatewayTokenSchema, { isInRun }),
     },
     catalog: {
       getFilterOptions: () =>
@@ -68,20 +69,27 @@ export function createHttpApiClient(baseUrl: string): ApiClient {
       chooseSide: (sessionId, side) =>
         request('POST', soloPath(sessionId, '/side'), soloSessionSchema, {
           body: { side },
+          isInRun: true,
         }),
       guess: (body) =>
         request(
           'POST',
           soloPath(body.sessionId, '/guesses'),
           soloGuessResponseSchema,
-          { body },
+          { body, isInRun: true },
         ),
       syncSession: (sessionId) =>
-        request('GET', soloPath(sessionId), soloSessionSchema),
+        request('GET', soloPath(sessionId), soloSessionSchema, {
+          isInRun: true,
+        }),
       quit: (sessionId) =>
-        request('POST', soloPath(sessionId, '/quit'), soloSummarySchema),
+        request('POST', soloPath(sessionId, '/quit'), soloSummarySchema, {
+          isInRun: true,
+        }),
       getSummary: (sessionId) =>
-        request('GET', soloPath(sessionId, '/summary'), soloSummarySchema),
+        request('GET', soloPath(sessionId, '/summary'), soloSummarySchema, {
+          isInRun: true,
+        }),
       getAllowance: () =>
         request('GET', '/solo/allowance', soloAllowanceSchema),
     },

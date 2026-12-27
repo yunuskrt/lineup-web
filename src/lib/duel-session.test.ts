@@ -1440,7 +1440,7 @@ describe('the duel ended away', () => {
       result: { status: 'unknown' },
     });
     expect(viewOf(state).gate?.detail).toBe(
-      "We couldn't find its result in your history.",
+      "We couldn't find its result. If the server restarted, the duel doesn't count.",
     );
     expect(duelGateAction(state)).toBe('playAgain');
   });

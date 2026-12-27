@@ -37,7 +37,9 @@ export function registerApiClient(): void {
     const api = createHttpApiClient(API_PREFIX);
     setApiClient(api);
     setDuelClient(
-      createSocketDuelClient(socketUrl, () => api.auth.getGatewayToken()),
+      createSocketDuelClient(socketUrl, (isInRun) =>
+        api.auth.getGatewayToken(isInRun),
+      ),
     );
     isRegistered = true;
     return;

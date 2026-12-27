@@ -52,8 +52,9 @@ export const DUEL_GATE_COPY = {
   calledOff: 'The match was called off',
   away: 'The duel ended while you were away',
   awayChecking: 'Checking the result…',
-  // True too for a duel the server never finished
-  awayUnknown: "We couldn't find its result in your history.",
+  // A restart drops the duel, and no one is told (B45d)
+  awayUnknown:
+    "We couldn't find its result. If the server restarted, the duel doesn't count.",
   playAgain: 'Play again',
   viewProfile: 'View profile',
   newRoom: 'New room',

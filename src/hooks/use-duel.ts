@@ -227,7 +227,7 @@ export function useDuel(params: URLSearchParams) {
       if (current.isCancelled) return;
       dispatch({
         type: 'failed',
-        step: 'connect',
+        step: 'connection',
         error: failureOf(queryClient, error),
         at: Date.now(),
       });

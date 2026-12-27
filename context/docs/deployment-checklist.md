@@ -57,7 +57,7 @@ For later data changes, load and check them on `ingest` first, then repeat steps
 
 ## E. Web online
 
-- [ ] 23. [web] **W35:** build `phase-35a-vercel-proxy.md`, then `phase-35b-sleeping-server.md`, both in `context/features/`. They cover:
+- [x] 23. [web] **W35:** build `phase-35a-vercel-proxy.md`, then `phase-35b-sleeping-server.md`, both in `context/features/`. They cover:
   - the proxy sends `x-origin-secret` with the value of `PROXY_SECRET`, and overwrites it and `x-forwarded-for`, never passing on what a visitor sent. The secret is never in a `NEXT_PUBLIC_` variable
   - sockets go straight from the browser to the Render address, not through the proxy
   - the backend accepts one web address, exactly `WEB_APP_URL`, so Vercel's preview addresses are refused

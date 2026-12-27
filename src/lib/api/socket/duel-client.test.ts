@@ -1,6 +1,7 @@
 import { io, type Socket } from 'socket.io-client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { NETWORK_ERROR } from '@/lib/api/http/transport';
+import { isSlow, SLOW_AFTER_MS } from '@/lib/api/slow-requests';
 import { PROTOCOL_VERSION } from '@/lib/api/protocol';
 import { createSocketDuelClient } from '@/lib/api/socket/duel-client';
 import type { ApiError, ApiResult } from '@/types/api';
@@ -27,6 +28,7 @@ class FakeSocket {
       ]);
     },
     removeAllListeners: () => this.managerHandlers.clear(),
+    timeout: vi.fn(),
   };
 
   constructor(
@@ -93,7 +95,8 @@ function refusal(code: ApiError['code']) {
 describe('createSocketDuelClient', () => {
   let sockets: FakeSocket[];
   let tokenCount: number;
-  const getToken = vi.fn<() => Promise<ApiResult<GatewayToken>>>();
+  const getToken =
+    vi.fn<(isInRun: boolean) => Promise<ApiResult<GatewayToken>>>();
 
   function client() {
     return createSocketDuelClient(URL, getToken);
@@ -171,6 +174,7 @@ describe('createSocketDuelClient', () => {
         autoConnect: false,
         forceNew: true,
         reconnectionAttempts: 5,
+        timeout: 60_000,
       });
       expect(socket.options).not.toHaveProperty('withCredentials');
       expect(await authenticate(socket)).toEqual({
@@ -255,10 +259,49 @@ describe('createSocketDuelClient', () => {
       expect(latest().active).toBe(false);
     });
 
-    it('gives up as network after 10 seconds', async () => {
+    it('gives up as network after 60 seconds, not before', async () => {
+      const settled = vi.fn();
+      void client().connect().then(settled);
+      await vi.advanceTimersByTimeAsync(59_999);
+      expect(settled).not.toHaveBeenCalled();
+      await vi.advanceTimersByTimeAsync(1);
+      expect(settled).toHaveBeenCalledWith({
+        success: false,
+        error: NETWORK_ERROR,
+      });
+    });
+
+    it('is slow while a sleeping server wakes, then not', async () => {
       const result = client().connect();
-      await vi.advanceTimersByTimeAsync(10_000);
-      expect(await result).toEqual({ success: false, error: NETWORK_ERROR });
+      await vi.advanceTimersByTimeAsync(SLOW_AFTER_MS);
+      expect(isSlow()).toBe(true);
+      await accept(latest());
+      expect(await result).toEqual({ success: true, data: undefined });
+      expect(isSlow()).toBe(false);
+    });
+
+    it('stops being slow when the player leaves', async () => {
+      const duel = client();
+      void duel.connect();
+      await vi.advanceTimersByTimeAsync(SLOW_AFTER_MS);
+      duel.disconnect();
+      await vi.advanceTimersByTimeAsync(0);
+      expect(isSlow()).toBe(false);
+    });
+
+    it('goes back to 20 seconds for a reconnect', async () => {
+      const result = client().connect();
+      expect(latest().io.timeout).not.toHaveBeenCalled();
+      await accept(latest());
+      await result;
+      expect(latest().io.timeout).toHaveBeenCalledWith(20_000);
+    });
+
+    it('asks for a mid-duel token with the short limit', async () => {
+      await connected();
+      expect(getToken).toHaveBeenLastCalledWith(false);
+      await authenticate(latest());
+      expect(getToken).toHaveBeenLastCalledWith(true);
     });
 
     it('stops retrying once disconnected', async () => {

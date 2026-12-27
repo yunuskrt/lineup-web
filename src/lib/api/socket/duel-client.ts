@@ -5,7 +5,11 @@ import type {
   DuelEvent,
 } from '@/lib/api/duel-client';
 import { createEmitter } from '@/lib/api/duel-emitter';
-import { NETWORK_ERROR, reportDrift } from '@/lib/api/http/transport';
+import {
+  NETWORK_ERROR,
+  reportDrift,
+  WAKE_TIMEOUT_MS,
+} from '@/lib/api/http/transport';
 import { PROTOCOL_VERSION } from '@/lib/api/protocol';
 import {
   ackResultOf,
@@ -14,11 +18,13 @@ import {
   parseEvent,
   refusalOf,
 } from '@/lib/api/socket/messages';
+import { trackSlow } from '@/lib/api/slow-requests';
 import { wait } from '@/lib/wait';
 import type { ApiError, ApiErrorCode, ApiResult } from '@/types/api';
 import type { GatewayToken } from '@/types/auth';
 
-const CONNECT_TIMEOUT_MS = 10_000;
+// Socket.IO's default; mid-duel the server is awake
+const RECONNECT_TIMEOUT_MS = 20_000;
 const ACK_TIMEOUT_MS = 10_000;
 const RECONNECT_ATTEMPTS = 5;
 
@@ -28,7 +34,7 @@ const SERVER_CLOSED_ERROR: ApiError = {
   retryAfterMs: null,
 };
 
-type GetToken = () => Promise<ApiResult<GatewayToken>>;
+type GetToken = (isInRun: boolean) => Promise<ApiResult<GatewayToken>>;
 type CloseHandler = (error: ApiError) => void;
 type ConnectionHandler = (change: ConnectionChange) => void;
 
@@ -91,7 +97,7 @@ export function createSocketDuelClient(
       let isOpen = false;
       const timer = setTimeout(
         () => settle({ result: failed(NETWORK_ERROR), isRefusal: false }),
-        CONNECT_TIMEOUT_MS,
+        WAKE_TIMEOUT_MS,
       );
 
       function settle(attempt: Attempt) {
@@ -107,9 +113,11 @@ export function createSocketDuelClient(
         autoConnect: false,
         forceNew: true,
         reconnectionAttempts: RECONNECT_ATTEMPTS,
+        // The first connect may wake the server
+        timeout: WAKE_TIMEOUT_MS,
         // Runs per attempt, so a token is never reused
         auth: (send) => {
-          void getToken().then((token) => {
+          void getToken(isOpen).then((token) => {
             // A newer connect replaced this socket
             if (socket !== next) return;
             if (token.success) {
@@ -133,6 +141,7 @@ export function createSocketDuelClient(
       next.on('connect', () => {
         const isReturn = isOpen;
         isOpen = true;
+        next.io.timeout(RECONNECT_TIMEOUT_MS);
         lastServerError = null;
         settle({ result: { success: true, data: undefined }, isRefusal: true });
         if (isReturn) report('restored');
@@ -181,7 +190,7 @@ export function createSocketDuelClient(
       const retries: Partial<Record<ApiErrorCode, number>> = {};
 
       for (;;) {
-        const { result, isRefusal } = await open();
+        const { result, isRefusal } = await trackSlow(open());
         if (result.success || !isRefusal) return result;
 
         const { code } = result.error;

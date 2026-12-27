@@ -1,7 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ApiClient } from '@/lib/api/client';
 import { createHttpApiClient } from '@/lib/api/http/api-client';
-import { BAD_RESPONSE_ERROR } from '@/lib/api/http/transport';
+import {
+  BAD_RESPONSE_ERROR,
+  RUN_TIMEOUT_MS,
+  WAKE_TIMEOUT_MS,
+} from '@/lib/api/http/transport';
 import { overviewFrom } from '@/lib/api/mock/overview';
 import type { ApiResult } from '@/types/api';
 
@@ -317,6 +321,35 @@ describe('createHttpApiClient', () => {
       });
       drift.mockRestore();
     });
+  });
+
+  // Any other call may be the one that wakes the server
+  it('keeps the short limit for calls made during a run', async () => {
+    const timeout = vi.spyOn(AbortSignal, 'timeout');
+    const short: string[] = [];
+    for (const row of ROWS) {
+      respondWith(NOT_FOUND);
+      await row.call(client);
+      if (timeout.mock.lastCall?.[0] === RUN_TIMEOUT_MS) short.push(row.name);
+    }
+    timeout.mockRestore();
+    expect(short.sort()).toEqual([
+      'solo.chooseSide',
+      'solo.getSummary',
+      'solo.guess',
+      'solo.quit',
+      'solo.syncSession',
+    ]);
+  });
+
+  it('gives a mid-duel token the short limit', async () => {
+    const timeout = vi.spyOn(AbortSignal, 'timeout');
+    respondWith(NOT_FOUND);
+    await client.auth.getGatewayToken(false);
+    respondWith(NOT_FOUND);
+    await client.auth.getGatewayToken(true);
+    expect(timeout.mock.calls).toEqual([[WAKE_TIMEOUT_MS], [RUN_TIMEOUT_MS]]);
+    timeout.mockRestore();
   });
 
   it('turns an empty sign-out into a void result', async () => {

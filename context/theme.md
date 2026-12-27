@@ -165,6 +165,7 @@ The duel screen is almost never at rest. These are the conditions it can actuall
 | Empty filter result | No match passes both gates   | Name which filter is too narrow, offer to widen it. Never "no results"          |
 | You reconnecting    | Your socket drops mid-duel   | Overlay, countdown to forfeit, **your clock shown still running**               |
 | Connection lost     | Reconnect failed             | Result screen, marked as a forfeit                                              |
+| Server waking       | A request that may wake the server has waited 4 s | A notice near the top: "Waking the server. The first visit can take up to a minute." It goes when the answer arrives. Nothing on the page moves, and it takes no focus. Never for a guess: the server is awake during a run. A host error page meanwhile reads "Lineup is waking up. Try again in a moment." |
 | Rate limited        | Guess spam trips the limiter | Input locks briefly with a reason. Not silent — silent lockouts read as a crash |
 
 ### Pro lock
@@ -190,7 +191,7 @@ The showcase on `/` plays one solo turn on a loop. It is presentation, not a gam
 
 ### Loading
 
-Every wait in this app has a **known shape** — a squad is always 11 slots, a list row always has the same parts. So loading is a placeholder of the real thing, never a spinner on an empty panel.
+Every wait in this app has a **known shape** — a squad is always 11 slots, a list row always has the same parts. So loading is a placeholder of the real thing, never a spinner on an empty panel. A wait over 4 s adds the notice in § System, Server waking.
 
 | Surface                  | Behaviour                                                              |
 | ------------------------ | ---------------------------------------------------------------------- |

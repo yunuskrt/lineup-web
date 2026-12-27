@@ -53,6 +53,15 @@ Sockets   browser → Render
   - `accept: application/json`, so a sleeping Render doesn't answer with its HTML page
 - **Nothing under `/api` is cached by Vercel.** New projects would cache it by default when the backend allows it, so `vercel.json` turns that off
 
+## The server sleeps
+
+Render's free server sleeps after 15 quiet minutes, and took 25 to 31 seconds to answer its first request.
+
+- **The web app waits:** 60 seconds for any request that may wake the server, and 10 for the calls inside a solo run
+- **After 4 seconds** a notice says the server is waking
+- **Nothing keeps the server awake.** Both services share 750 free hours a month, and a pinger would use them up
+- **A restart ends the duels in play.** Render drops the connections before the server's own message arrives, so players see "The duel ended while you were away"
+
 ## If something is wrong
 
 | What you see | Cause |

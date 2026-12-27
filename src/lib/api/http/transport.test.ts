@@ -4,7 +4,11 @@ import {
   BAD_RESPONSE_ERROR,
   createTransport,
   NETWORK_ERROR,
+  RUN_TIMEOUT_MS,
+  WAKE_TIMEOUT_MS,
+  WAKING_ERROR,
 } from '@/lib/api/http/transport';
+import { isSlow, SLOW_AFTER_MS } from '@/lib/api/slow-requests';
 
 const BASE_URL = 'http://localhost:8080';
 const dataSchema = z.object({ name: z.string() });
@@ -31,6 +35,7 @@ describe('createTransport', () => {
     fetchMock.mockReset();
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
+    vi.useRealTimers();
   });
 
   it('sends credentials, and no body or headers without one', async () => {
@@ -148,9 +153,56 @@ describe('createTransport', () => {
 
   it('returns server_error for a body that is not JSON', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
-    respondWith('<html>Bad gateway</html>', 502);
+    respondWith('<html>Oops</html>', 500);
     const result = await request('GET', '/x', dataSchema);
     expect(result).toEqual({ success: false, error: BAD_RESPONSE_ERROR });
+  });
+
+  it.each([502, 503, 504])(
+    'says the server is waking on %i',
+    async (status) => {
+      respondWith('<html>Loading</html>', status);
+      const result = await request('GET', '/x', dataSchema);
+      expect(result).toEqual({ success: false, error: WAKING_ERROR });
+    },
+  );
+
+  it("keeps the server's own error on a 503", async () => {
+    const error = {
+      code: 'server_error',
+      message: 'Busy.',
+      retryAfterMs: null,
+    };
+    respondWith(JSON.stringify({ success: false, error }), 503);
+    const result = await request('GET', '/x', dataSchema);
+    expect(result).toEqual({ success: false, error });
+  });
+
+  it('waits a minute, or 10 seconds in a run', async () => {
+    const timeout = vi.spyOn(AbortSignal, 'timeout');
+    respondWith('{"success":true,"data":{"name":"a"}}');
+    await request('GET', '/x', dataSchema);
+    expect(timeout).toHaveBeenLastCalledWith(WAKE_TIMEOUT_MS);
+
+    respondWith('{"success":true,"data":{"name":"a"}}');
+    await request('POST', '/x', dataSchema, { isInRun: true });
+    expect(timeout).toHaveBeenLastCalledWith(RUN_TIMEOUT_MS);
+  });
+
+  it.each([
+    ['is slow', false, true],
+    ['is never slow in a run', true, false],
+  ])('%s after 4 seconds', async (_, isInRun, expected) => {
+    vi.useFakeTimers();
+    const answer = Promise.withResolvers<Response>();
+    fetchMock.mockReturnValueOnce(answer.promise);
+    const result = request('GET', '/x', dataSchema, { isInRun });
+    await vi.advanceTimersByTimeAsync(SLOW_AFTER_MS);
+    expect(isSlow()).toBe(expected);
+
+    answer.resolve(new Response('{"success":true,"data":{"name":"a"}}'));
+    await result;
+    expect(isSlow()).toBe(false);
   });
 
   it('returns server_error and logs paths only on drift', async () => {

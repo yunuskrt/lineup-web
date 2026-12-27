@@ -34,7 +34,8 @@ export interface AuthApi {
   upgradeGuest(request: UpgradeGuestRequest): Promise<ApiResult<Session>>;
   signOut(): Promise<ApiResult<void>>;
   // For the socket handshake only
-  getGatewayToken(): Promise<ApiResult<GatewayToken>>;
+  // In a run the server is awake: the short limit
+  getGatewayToken(isInRun: boolean): Promise<ApiResult<GatewayToken>>;
 }
 
 export interface CatalogApi {

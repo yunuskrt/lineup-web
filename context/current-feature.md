@@ -130,3 +130,4 @@ Not Started
 - Fix Audit F.1: HEADSHOT_SIZE moved to pitch/styles.ts.
 - Fix Play Steps C: pick to advance, room code on step 1, pinned actions.
 - W35a Vercel Proxy: /api to Render, secret header, build guard, no cache.
+- W35b Sleeping Server: 60 s wake limit, wake notice, restart wording.
