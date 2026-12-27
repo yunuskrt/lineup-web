@@ -9,6 +9,7 @@ import { getApiClient } from '@/lib/api';
 import { isSessionLost } from '@/lib/api/session-loss';
 import { apiErrorOf, unwrap } from '@/lib/api/unwrap';
 import { signUpTarget } from '@/lib/auth';
+import { reportError } from '@/lib/observability/reporter';
 import {
   HISTORY_QUERY_KEY,
   PROFILE_QUERY_KEY,
@@ -106,6 +107,7 @@ export function clearSession(queryClient: QueryClient): void {
 
 // Calls outside TanStack still apply its 401 rule
 export function failureOf(queryClient: QueryClient, error: unknown): ApiError {
+  reportError('Hidden', error);
   if (isSessionLost(error)) clearSession(queryClient);
   return apiErrorOf(error);
 }

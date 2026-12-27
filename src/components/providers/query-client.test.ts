@@ -3,10 +3,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createQueryClient } from '@/components/providers/query-client';
 import { SESSION_QUERY_KEY } from '@/hooks/use-auth';
 import { ApiRequestError } from '@/lib/api/unwrap';
+import { reportError } from '@/lib/observability/reporter';
 import { PROFILE_QUERY_KEY } from '@/lib/query-keys';
 import type { ApiErrorCode } from '@/types/api';
 import type { Session } from '@/types/auth';
 import type { MutationMeta } from '@/types/query';
+
+vi.mock('@/lib/observability/reporter');
 
 const GUEST: Session = {
   user: {
@@ -77,6 +80,25 @@ describe('createQueryClient', () => {
   it('signs out when any other mutation gets unauthorized', async () => {
     await runMutation(queryClient, 'unauthorized');
     expect(queryClient.getQueryData(SESSION_QUERY_KEY)).toBeNull();
+  });
+
+  it('hands every failure to the reporter, which picks', async () => {
+    vi.mocked(reportError).mockClear();
+    const bug = new TypeError('x');
+    const queryFn = async () => {
+      throw bug;
+    };
+    await queryClient
+      .query({ queryKey: ['bug'], queryFn, retry: false })
+      .catch(() => {});
+    const observer = new MutationObserver(queryClient, {
+      mutationFn: queryFn,
+    });
+    await observer.mutate().catch(() => {});
+    expect(vi.mocked(reportError).mock.calls).toEqual([
+      ['Hidden', bug],
+      ['Hidden', bug],
+    ]);
   });
 
   it('sends a failed mutation once, never again', async () => {

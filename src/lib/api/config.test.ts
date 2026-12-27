@@ -168,6 +168,54 @@ describe('assertDeployEnv', () => {
     expect(message).not.toContain(PROXY_SECRET);
   });
 
+  it('needs no Sentry settings', () => {
+    expect(() =>
+      assertDeployEnv({ ...GOOD_DEPLOY, NEXT_PUBLIC_SENTRY_DSN: '' }),
+    ).not.toThrow();
+  });
+
+  it.each(['staging', 'production'])(
+    'accepts Sentry on %s',
+    (NEXT_PUBLIC_SENTRY_ENVIRONMENT) => {
+      expect(() =>
+        assertDeployEnv({
+          ...GOOD_DEPLOY,
+          NEXT_PUBLIC_SENTRY_DSN: 'https://abc123@o1.sentry.example/42',
+          NEXT_PUBLIC_SENTRY_ENVIRONMENT,
+        }),
+      ).not.toThrow();
+    },
+  );
+
+  it.each([
+    'abc123@o1.sentry.example/42',
+    'http://abc123@o1.sentry.example/42',
+    'https://o1.sentry.example/42',
+    'https://abc123@o1.sentry.example/',
+  ])('stops the build on the DSN %s, without printing it', (dsn) => {
+    const env = {
+      ...GOOD_DEPLOY,
+      NEXT_PUBLIC_SENTRY_DSN: dsn,
+      NEXT_PUBLIC_SENTRY_ENVIRONMENT: 'staging',
+    };
+    expect(() => assertDeployEnv(env)).toThrow(
+      /^NEXT_PUBLIC_SENTRY_DSN must be a Sentry https address\.$/,
+    );
+  });
+
+  it.each([undefined, '', 'Staging', 'preview'])(
+    'stops the build on the Sentry environment %s',
+    (NEXT_PUBLIC_SENTRY_ENVIRONMENT) => {
+      expect(() =>
+        assertDeployEnv({
+          ...GOOD_DEPLOY,
+          NEXT_PUBLIC_SENTRY_DSN: 'https://abc123@o1.sentry.example/42',
+          NEXT_PUBLIC_SENTRY_ENVIRONMENT,
+        }),
+      ).toThrow('NEXT_PUBLIC_SENTRY_ENVIRONMENT');
+    },
+  );
+
   it('leaves a local build alone, mock included', () => {
     expect(() => assertDeployEnv({})).not.toThrow();
     expect(() =>

@@ -9,6 +9,9 @@ import {
   WAKING_ERROR,
 } from '@/lib/api/http/transport';
 import { isSlow, SLOW_AFTER_MS } from '@/lib/api/slow-requests';
+import { reportContract } from '@/lib/observability/reporter';
+
+vi.mock('@/lib/observability/reporter');
 
 const BASE_URL = 'http://localhost:8080';
 const dataSchema = z.object({ name: z.string() });
@@ -222,6 +225,31 @@ describe('createTransport', () => {
     respondWith('{"success":false,"error":{"code":"teapot"}}', 418);
     const result = await request('GET', '/x', dataSchema);
     expect(result).toEqual({ success: false, error: BAD_RESPONSE_ERROR });
+  });
+
+  it('reports a bad answer in production, by field and status', async () => {
+    vi.stubEnv('NODE_ENV', 'production');
+    vi.mocked(reportContract).mockClear();
+    respondWith('{"success":true,"data":{"name":42,"secret":"Xavi"}}');
+    await request('GET', '/things/:id', dataSchema, { params: { id: 'a/1' } });
+    respondWith('<html>Xavi</html>', 500);
+    await request('GET', '/x', dataSchema);
+    expect(vi.mocked(reportContract).mock.calls).toEqual([
+      ['GET /things/:id', ['data.name']],
+      ['GET /x', ['not JSON (500)']],
+    ]);
+    expect(fetchMock.mock.calls[0][0]).toBe(`${BASE_URL}/things/a%2F1`);
+    vi.unstubAllEnvs();
+  });
+
+  it('reports no answer the player was meant to get', async () => {
+    vi.mocked(reportContract).mockClear();
+    const error = { code: 'rate_limited', message: 'x', retryAfterMs: 5 };
+    respondWith(JSON.stringify({ success: false, error }), 429);
+    respondWith('<html>waking</html>', 503);
+    fetchMock.mockRejectedValueOnce(new TypeError('Failed to fetch'));
+    for (let i = 0; i < 3; i += 1) await request('GET', '/x', dataSchema);
+    expect(reportContract).not.toHaveBeenCalled();
   });
 
   it('logs nothing in production', async () => {

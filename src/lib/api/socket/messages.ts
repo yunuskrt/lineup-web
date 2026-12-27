@@ -1,6 +1,10 @@
 import { z } from 'zod';
 import type { DuelEvent, DuelEventMap } from '@/lib/api/duel-client';
-import { BAD_RESPONSE_ERROR, NETWORK_ERROR } from '@/lib/api/http/transport';
+import {
+  BAD_RESPONSE_ERROR,
+  NETWORK_ERROR,
+  reportDrift,
+} from '@/lib/api/http/transport';
 import {
   coinFlipResultSchema,
   connectionStateSchema,
@@ -44,6 +48,10 @@ const DUEL_EVENT_SCHEMAS: {
 
 export const DUEL_EVENTS = Object.keys(DUEL_EVENT_SCHEMAS) as DuelEvent[];
 
+function pathsOf(error: z.ZodError): string[] {
+  return error.issues.map((issue) => issue.path.join('.'));
+}
+
 export type ParsedEvent<E extends DuelEvent> =
   | { success: true; payload: DuelEventMap[E] }
   | { success: false; paths: string[] };
@@ -54,10 +62,7 @@ export function parseEvent<E extends DuelEvent>(
 ): ParsedEvent<E> {
   const parsed = DUEL_EVENT_SCHEMAS[event].safeParse(payload);
   if (parsed.success) return { success: true, payload: parsed.data };
-  return {
-    success: false,
-    paths: parsed.error.issues.map((issue) => issue.path.join('.')),
-  };
+  return { success: false, paths: pathsOf(parsed.error) };
 }
 
 const refusalSchema = z.object({
@@ -78,14 +83,19 @@ export function refusalOf(err: unknown): ApiError {
   // No data: the transport failed, not the server
   if (data === undefined) return NETWORK_ERROR;
   const parsed = refusalSchema.safeParse(data);
-  return parsed.success ? parsed.data.error : BAD_RESPONSE_ERROR;
+  if (parsed.success) return parsed.data.error;
+  reportDrift('socket connect', pathsOf(parsed.error));
+  return BAD_RESPONSE_ERROR;
 }
 
 const ackSchema = apiResultSchema(z.null());
 
-export function ackResultOf(response: unknown): ApiResult<void> {
+export function ackResultOf(event: string, response: unknown): ApiResult<void> {
   const parsed = ackSchema.safeParse(response);
-  if (!parsed.success) return { success: false, error: BAD_RESPONSE_ERROR };
+  if (!parsed.success) {
+    reportDrift(`socket ${event} ack`, pathsOf(parsed.error));
+    return { success: false, error: BAD_RESPONSE_ERROR };
+  }
   if (!parsed.data.success) return parsed.data;
   return { success: true, data: undefined };
 }

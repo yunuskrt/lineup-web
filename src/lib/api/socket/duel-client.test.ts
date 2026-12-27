@@ -535,6 +535,19 @@ describe('createSocketDuelClient', () => {
       });
     });
 
+    it('reports a bad ack by its command', async () => {
+      const drift = vi.spyOn(console, 'error').mockImplementation(() => {});
+      const duel = await connected();
+      latest().ack = async () => ({ success: true, data: 'Xavi' });
+
+      expect(await duel.enterQueue()).toMatchObject({ success: false });
+      expect(drift).toHaveBeenCalledWith(
+        '[api] socket queue:enter ack: bad response',
+        ['data'],
+      );
+      drift.mockRestore();
+    });
+
     it('treats a missing ack as network', async () => {
       const duel = await connected();
       latest().ack = async () => {

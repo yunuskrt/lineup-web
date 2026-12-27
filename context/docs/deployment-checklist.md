@@ -86,12 +86,15 @@ For later data changes, load and check them on `ingest` first, then repeat steps
 - [x] 32. [backend] B44 Observability. Checked on staging; it goes live on production with step 34.
 - [x] 33. [backend] B44b Account deletion. Checked on staging; it goes live on production with step 34.
   - Render doesn't deploy staging by itself after a push, although Auto-Deploy is On Commit. Until that's fixed, after every backend push: staging service, Manual Deploy, Deploy latest commit
-- [ ] 34. [me] Deploy the backend's `main` to production on Render by hand. Production doesn't deploy by itself, and step 36 needs account deletion live.
+- [x] 34. [me] Deploy the backend's `main` to production on Render by hand. Production doesn't deploy by itself, and step 36 needs account deletion live.
 - [ ] 35. [web] W33 Observability.
   - in the web's own Sentry project (`lineup-web`), switch on "Prevent Storing of IP Addresses"
   - use the backend's names: environments `staging` and `production`, the git commit as the release
   - never send an error's own text, IP or email addresses, cookies, tokens, request bodies, ids, squad names or guesses. Sentry's browser defaults collect more, so check what really leaves the browser
   - don't report expected answers: wrong password, rate limit, not found, not your turn
+- [ ] 35b. [web] **Update Next.js** from 16.3.6 to 16.5.3 or newer, as its own fix. `npm audit` lists security problems in 16.3.6, two of them critical. Our code doesn't use the features they are in (image optimization, `use cache`), so the risk looks low.
+  - update `eslint-config-next` to the same version
+  - read the release notes first, then run every check before the push. Staging and production deploy together, so look at both right after
 - [ ] 36. [web] W33b Launch basics. The privacy page must say that IP addresses are stored, and name Sentry as a service that receives error reports.
   - the route is `POST /auth/delete-account`; see "Deleting an account (B44b)" in `../lineup-backend/context/api-contract.md`. An account sends `{ "password": "..." }`, a guest sends `{}`. Success clears the cookie
   - a wrong password is `invalid_input`, not `unauthorized`, so don't set `isCredentialCheck`. 5 tries per 15 minutes, then `rate_limited`

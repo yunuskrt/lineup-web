@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { BAD_RESPONSE_ERROR, NETWORK_ERROR } from '@/lib/api/http/transport';
 import {
   ackResultOf,
@@ -7,7 +7,10 @@ import {
   parseEvent,
   refusalOf,
 } from '@/lib/api/socket/messages';
+import { reportContract } from '@/lib/observability/reporter';
 import type { ApiError } from '@/types/api';
+
+vi.mock('@/lib/observability/reporter');
 
 const OUT_OF_DATE: ApiError = {
   code: 'protocol_refused',
@@ -20,6 +23,21 @@ function connectError(data?: unknown) {
   const error = new Error('refused');
   return data === undefined ? error : Object.assign(error, { data });
 }
+
+describe('a bad shape', () => {
+  it('is reported by its event, never by its content', () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    refusalOf(connectError({ success: false, error: { code: 'Xavi' } }));
+    ackResultOf('duel:guess', { success: true, data: 'Xavi' });
+    ackResultOf('duel:guess', { success: true, data: null });
+    refusalOf(connectError());
+    expect(vi.mocked(reportContract).mock.calls).toEqual([
+      ['socket connect', ['error.code', 'error.message', 'error.retryAfterMs']],
+      ['socket duel:guess ack', ['data']],
+    ]);
+    vi.restoreAllMocks();
+  });
+});
 
 describe('refusalOf', () => {
   it('reads the error from the envelope in `data`', () => {
@@ -50,7 +68,7 @@ describe('refusalOf', () => {
 
 describe('ackResultOf', () => {
   it('turns a success with no data into an empty success', () => {
-    expect(ackResultOf({ success: true, data: null })).toEqual({
+    expect(ackResultOf('queue:enter', { success: true, data: null })).toEqual({
       success: true,
       data: undefined,
     });
@@ -62,7 +80,7 @@ describe('ackResultOf', () => {
       message: "Duels aren't open yet.",
       retryAfterMs: null,
     };
-    expect(ackResultOf({ success: false, error })).toEqual({
+    expect(ackResultOf('queue:enter', { success: false, error })).toEqual({
       success: false,
       error,
     });
@@ -70,9 +88,13 @@ describe('ackResultOf', () => {
 
   it('treats any other shape as a bad response', () => {
     const bad = { success: false, error: BAD_RESPONSE_ERROR };
-    expect(ackResultOf(undefined)).toEqual(bad);
-    expect(ackResultOf({ success: true, data: { extra: 1 } })).toEqual(bad);
-    expect(ackResultOf({ success: false, error: { code: 'x' } })).toEqual(bad);
+    expect(ackResultOf('queue:enter', undefined)).toEqual(bad);
+    expect(
+      ackResultOf('queue:enter', { success: true, data: { extra: 1 } }),
+    ).toEqual(bad);
+    expect(
+      ackResultOf('queue:enter', { success: false, error: { code: 'x' } }),
+    ).toEqual(bad);
   });
 });
 

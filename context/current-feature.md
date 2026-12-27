@@ -131,3 +131,4 @@ Not Started
 - Fix Play Steps C: pick to advance, room code on step 1, pinned actions.
 - W35a Vercel Proxy: /api to Render, secret header, build guard, no cache.
 - W35b Sleeping Server: 60 s wake limit, wake notice, restart wording.
+- W33 Observability: Sentry error reports, error screens, visit counter.

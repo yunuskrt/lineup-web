@@ -1,19 +1,9 @@
 import React from 'react';
 import type { Metadata } from 'next';
-import { Archivo, Inter } from 'next/font/google';
 import QueryProvider from '@/components/providers/QueryProvider';
+import VisitCounter from '@/components/providers/VisitCounter';
+import { DOCUMENT } from '@/styles/fonts';
 import './globals.css';
-
-const inter = Inter({
-  variable: '--font-inter',
-  subsets: ['latin', 'latin-ext'],
-});
-
-const archivo = Archivo({
-  variable: '--font-archivo',
-  subsets: ['latin', 'latin-ext'],
-  axes: ['wdth'],
-});
 
 export const metadata: Metadata = {
   title: { template: '%s · Lineup', default: 'Lineup' },
@@ -22,14 +12,15 @@ export const metadata: Metadata = {
 
 type Props = LayoutProps<'/'>;
 
+// Set by Vercel at build time, where the counter runs
+const isOnVercel = process.env.VERCEL === '1';
+
 const RootLayout = ({ children }: Props) => {
   return (
-    <html
-      lang="en"
-      className={`${inter.variable} ${archivo.variable} h-full antialiased`}
-    >
+    <html lang="en" className={DOCUMENT}>
       <body className="min-h-full flex flex-col">
         <QueryProvider>{children}</QueryProvider>
+        {isOnVercel ? <VisitCounter /> : null}
       </body>
     </html>
   );

@@ -23,9 +23,7 @@ function toVoid(result: ApiResult<null>): ApiResult<void> {
   return result.success ? { success: true, data: undefined } : result;
 }
 
-function soloPath(sessionId: string, rest = ''): string {
-  return `/solo/sessions/${encodeURIComponent(sessionId)}${rest}`;
-}
+const SOLO_SESSION = '/solo/sessions/:sessionId';
 
 // Paths from context/docs/contract.md §4
 export function createHttpApiClient(baseUrl: string): ApiClient {
@@ -67,27 +65,30 @@ export function createHttpApiClient(baseUrl: string): ApiClient {
       findMatch: (body) =>
         request('POST', '/solo/sessions', soloMatchOfferSchema, { body }),
       chooseSide: (sessionId, side) =>
-        request('POST', soloPath(sessionId, '/side'), soloSessionSchema, {
+        request('POST', `${SOLO_SESSION}/side`, soloSessionSchema, {
+          params: { sessionId },
           body: { side },
           isInRun: true,
         }),
       guess: (body) =>
-        request(
-          'POST',
-          soloPath(body.sessionId, '/guesses'),
-          soloGuessResponseSchema,
-          { body, isInRun: true },
-        ),
+        request('POST', `${SOLO_SESSION}/guesses`, soloGuessResponseSchema, {
+          params: { sessionId: body.sessionId },
+          body,
+          isInRun: true,
+        }),
       syncSession: (sessionId) =>
-        request('GET', soloPath(sessionId), soloSessionSchema, {
+        request('GET', SOLO_SESSION, soloSessionSchema, {
+          params: { sessionId },
           isInRun: true,
         }),
       quit: (sessionId) =>
-        request('POST', soloPath(sessionId, '/quit'), soloSummarySchema, {
+        request('POST', `${SOLO_SESSION}/quit`, soloSummarySchema, {
+          params: { sessionId },
           isInRun: true,
         }),
       getSummary: (sessionId) =>
-        request('GET', soloPath(sessionId, '/summary'), soloSummarySchema, {
+        request('GET', `${SOLO_SESSION}/summary`, soloSummarySchema, {
+          params: { sessionId },
           isInRun: true,
         }),
       getAllowance: () =>

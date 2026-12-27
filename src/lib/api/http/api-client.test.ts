@@ -7,7 +7,10 @@ import {
   WAKE_TIMEOUT_MS,
 } from '@/lib/api/http/transport';
 import { overviewFrom } from '@/lib/api/mock/overview';
+import { reportContract } from '@/lib/observability/reporter';
 import type { ApiResult } from '@/types/api';
+
+vi.mock('@/lib/observability/reporter');
 
 const BASE_URL = 'http://localhost:8080';
 
@@ -227,6 +230,22 @@ describe('createHttpApiClient', () => {
     expect(lastCall().url).toBe(
       `${BASE_URL}/profile/history?cursor=h-9&limit=5`,
     );
+  });
+
+  it('reports a bad answer without ids or what was sent', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    for (const row of ROWS) {
+      vi.mocked(reportContract).mockClear();
+      respondWith({ success: true, data: 'Paolo Maldini' });
+      await row.call(client);
+      expect(reportContract, row.name).toHaveBeenCalledOnce();
+      const [call, fields] = vi.mocked(reportContract).mock.calls[0];
+      expect(call, row.name).toMatch(
+        /^(GET|POST) (\/(:sessionId|[a-z]+(-[a-z]+)*))+$/,
+      );
+      expect(fields.join(), row.name).toMatch(/^data$/);
+    }
+    vi.mocked(console.error).mockRestore();
   });
 
   it('encodes a session id in the path', async () => {

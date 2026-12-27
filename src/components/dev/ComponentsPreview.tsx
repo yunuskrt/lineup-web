@@ -7,6 +7,7 @@ import QuitDialog, {
   SOLO_QUIT_COPY,
   type QuitDialogCopy,
 } from '@/components/game/QuitDialog';
+import ErrorView from '@/components/shell/ErrorView';
 import WakeNotice from '@/components/shell/WakeNotice';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
@@ -385,6 +386,16 @@ const WakeNoticeSection = ({}: WakeNoticeSectionProps) => {
   );
 };
 
+type ErrorViewSectionProps = {};
+
+const ErrorViewSection = ({}: ErrorViewSectionProps) => {
+  return (
+    <Section title="Error screen">
+      <ErrorView />
+    </Section>
+  );
+};
+
 type ComponentsPreviewProps = {};
 
 export const ComponentsPreview = ({}: ComponentsPreviewProps) => {
@@ -399,6 +410,7 @@ export const ComponentsPreview = ({}: ComponentsPreviewProps) => {
       <DialogsSection />
       <LoadingAndEmptySection />
       <WakeNoticeSection />
+      <ErrorViewSection />
     </>
   );
 };

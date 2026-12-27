@@ -1,6 +1,7 @@
 import type { z } from 'zod';
 import { apiResultSchema } from '@/lib/api/schemas/result';
 import { trackSlow } from '@/lib/api/slow-requests';
+import { reportContract } from '@/lib/observability/reporter';
 import type { ApiError, ApiResult } from '@/types/api';
 
 // A sleeping server took 25 to 31 s to answer (B45d)
@@ -37,6 +38,8 @@ export type QueryValue = string | number | null | undefined;
 export type RequestCacheMode = 'no-store' | 'no-cache';
 
 export type RequestOptions = {
+  // Fills `:name` in the path; reports keep the pattern
+  params?: Record<string, string>;
   body?: unknown;
   query?: Record<string, QueryValue>;
   cache?: RequestCacheMode;
@@ -50,6 +53,12 @@ export type Transport = <S extends z.ZodType>(
   dataSchema: S,
   options?: RequestOptions,
 ) => Promise<ApiResult<z.output<S>>>;
+
+function fillPath(path: string, values: RequestOptions['params'] = {}) {
+  return path.replace(/:(\w+)/g, (_, name: string) =>
+    encodeURIComponent(values[name]),
+  );
+}
 
 // A string: the base may be a path on this site
 function urlOf(baseUrl: string, path: string, query: RequestOptions['query']) {
@@ -80,8 +89,9 @@ function initOf(
   };
 }
 
-// Paths only: a body could hold player data
+// Field paths only: a body could hold player data
 export function reportDrift(label: string, detail: string[]) {
+  reportContract(label, detail);
   if (process.env.NODE_ENV === 'production') return;
   console.error(`[api] ${label}: bad response`, detail);
 }
@@ -106,13 +116,19 @@ export function createTransport(baseUrl: string): Transport {
     dataSchema: S,
     options: RequestOptions = {},
   ): Promise<ApiResult<z.output<S>>> {
-    const { body, query, cache = 'no-store', isInRun = false } = options;
+    const {
+      params,
+      body,
+      query,
+      cache = 'no-store',
+      isInRun = false,
+    } = options;
     const timeoutMs = isInRun ? RUN_TIMEOUT_MS : WAKE_TIMEOUT_MS;
     let text: string;
     let status: number;
     try {
       const answer = readAnswer(
-        urlOf(baseUrl, path, query),
+        urlOf(baseUrl, fillPath(path, params), query),
         initOf(method, body, cache, timeoutMs),
       );
       ({ text, status } = await (isInRun ? answer : trackSlow(answer)));
@@ -125,7 +141,7 @@ export function createTransport(baseUrl: string): Transport {
       if (WAKING_STATUSES.includes(status)) {
         return { success: false, error: WAKING_ERROR };
       }
-      reportDrift(`${method} ${path}`, ['not JSON']);
+      reportDrift(`${method} ${path}`, [`not JSON (${status})`]);
       return { success: false, error: BAD_RESPONSE_ERROR };
     }
 

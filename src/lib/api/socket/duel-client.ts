@@ -177,7 +177,7 @@ export function createSocketDuelClient(
       const response: unknown = await socket
         .timeout(ACK_TIMEOUT_MS)
         .emitWithAck(event, ...args);
-      return ackResultOf(response);
+      return ackResultOf(event, response);
     } catch {
       return failed(NETWORK_ERROR);
     }

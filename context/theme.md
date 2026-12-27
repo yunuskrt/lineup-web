@@ -166,6 +166,7 @@ The duel screen is almost never at rest. These are the conditions it can actuall
 | You reconnecting    | Your socket drops mid-duel   | Overlay, countdown to forfeit, **your clock shown still running**               |
 | Connection lost     | Reconnect failed             | Result screen, marked as a forfeit                                              |
 | Server waking       | A request that may wake the server has waited 4 s | A notice near the top: "Waking the server. The first visit can take up to a minute." It goes when the answer arrives. Nothing on the page moves, and it takes no focus. Never for a guess: the server is awake during a run. A host error page meanwhile reads "Lineup is waking up. Try again in a moment." |
+| Page crashed        | A page fails while rendering | "Something went wrong", "It's our fault, not yours.", with **Reload** and Home. A site page keeps the nav, a game keeps its frame. On the duel page it adds "Reload now: your place in the duel is held for a few seconds.", and the reload resumes the duel. Both actions load the page fresh |
 | Rate limited        | Guess spam trips the limiter | Input locks briefly with a reason. Not silent — silent lockouts read as a crash |
 
 ### Pro lock

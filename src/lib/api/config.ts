@@ -72,6 +72,30 @@ const PROXY_SECRET_MIN_LENGTH = 32;
 
 type DeployEnv = Record<string, string | undefined>;
 
+const SENTRY_ENVIRONMENTS: readonly string[] = ['staging', 'production'];
+
+// `https://<public key>@<host>/<project number>`
+function isSentryDsn(value: string): boolean {
+  if (!URL.canParse(value)) return false;
+  const { protocol, username, pathname } = new URL(value);
+  return protocol === 'https:' && username !== '' && /^\/\d+$/.test(pathname);
+}
+
+// Unset is fine: then nothing is reported
+function assertSentryEnv(env: DeployEnv): void {
+  if (!env.NEXT_PUBLIC_SENTRY_DSN) return;
+
+  if (!isSentryDsn(env.NEXT_PUBLIC_SENTRY_DSN)) {
+    throw new Error('NEXT_PUBLIC_SENTRY_DSN must be a Sentry https address.');
+  }
+
+  if (!SENTRY_ENVIRONMENTS.includes(env.NEXT_PUBLIC_SENTRY_ENVIRONMENT ?? '')) {
+    throw new Error(
+      'NEXT_PUBLIC_SENTRY_ENVIRONMENT must be "staging" or "production".',
+    );
+  }
+}
+
 // Names a variable, never its value: build logs are kept
 export function assertDeployEnv(env: DeployEnv): void {
   // Set by Vercel; a local build may use the mock
@@ -91,4 +115,6 @@ export function assertDeployEnv(env: DeployEnv): void {
       `PROXY_SECRET must be set, with ${PROXY_SECRET_MIN_LENGTH} characters or more.`,
     );
   }
+
+  assertSentryEnv(env);
 }

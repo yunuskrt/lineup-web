@@ -13,7 +13,10 @@ import {
   PROFILE_QUERY_KEY,
   SOLO_ALLOWANCE_QUERY_KEY,
 } from '@/lib/query-keys';
+import { reportError } from '@/lib/observability/reporter';
 import type { Session } from '@/types/auth';
+
+vi.mock('@/lib/observability/reporter');
 
 function sessionOf(id: string, isGuest: boolean): Session {
   return {
@@ -107,6 +110,12 @@ describe('failureOf', () => {
     code: 'unauthorized',
     message: 'Sign in or continue as a guest first.',
     retryAfterMs: null,
+  });
+
+  it('reports what the screen only calls an unexpected error', () => {
+    const bug = new TypeError('x');
+    expect(failureOf(new QueryClient(), bug).code).toBe('server_error');
+    expect(reportError).toHaveBeenLastCalledWith('Hidden', bug);
   });
 
   it('signs out on a 401 and returns its error', () => {
