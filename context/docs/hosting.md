@@ -1,0 +1,63 @@
+# Hosting: lineup-web on Vercel
+
+How the web app is hosted. Two free projects on Vercel, one for staging and one for production, both from this repo. The settings live in Vercel's dashboard, and this file describes them. The backend's side is `lineup-backend/context/docs/deployment.md`.
+
+**Never write a secret in this file.**
+
+## At a glance
+
+| | Staging | Production |
+| --- | --- | --- |
+| Vercel project name | `play-lineup-staging` | `play-lineup` |
+| Address | `https://play-lineup-staging.vercel.app` | `https://play-lineup.vercel.app` |
+| Backend | `https://play-lineup-api-staging.onrender.com` | `https://play-lineup-api.onrender.com` |
+| Git branch | `main` | `main` |
+| Deploys | On every push to `main` | On every push to `main` |
+
+- **The address must match `WEB_APP_URL` on the matching Render service exactly.** The backend accepts one web address and refuses every other one
+- **No previews:** `vercel.json` turns off deploys for every branch but `main`. A preview has another address, so nobody could sign in there
+- **Backend first:** production's backend deploys by hand. Deploy it before pushing a web change that needs it
+
+## Project settings
+
+Framework preset Next.js. Keep Vercel's defaults for the build command, the output and the install command.
+
+## Variables
+
+Set them for the **Production** environment. That is Vercel's name for whatever `main` deploys, in the staging project too.
+
+| Variable | Staging | Production |
+| --- | --- | --- |
+| `NEXT_PUBLIC_API_MODE` | `real` | `real` |
+| `NEXT_PUBLIC_API_URL` | `https://play-lineup-api-staging.onrender.com` | `https://play-lineup-api.onrender.com` |
+| `PROXY_SECRET` | The value on Render staging, **secret** | The value on Render production, **secret** |
+
+- **No slash at the end** of the address
+- **Leave out** `NEXT_PUBLIC_MOCK_TIER` and `NEXT_PUBLIC_MOCK_PRO_ENABLED`: mock mode only
+- **Never put `NEXT_PUBLIC_` before `PROXY_SECRET`.** That prefix ships a value to every browser
+- **A missing or wrong variable stops the build,** and the log names it, never its value. The check is `assertDeployEnv` in `src/lib/api/config.ts`. It can't tell that a secret is the wrong one (see below)
+- **After changing a variable,** redeploy. A running deploy keeps the old values
+
+## How a request travels
+
+```text
+REST      browser → play-lineup.vercel.app/api/… → src/proxy.ts → Render
+Sockets   browser → Render
+```
+
+- **Why the proxy:** without a custom domain, the web app and the API are different sites, and browsers refuse the session cookie between them. Through `/api` there is only one site
+- **Why sockets go direct:** Vercel can't hold them. They carry a short-lived token from `GET /api/auth/token`, not the cookie
+- **What the proxy sets,** replacing anything a visitor sent:
+  - `x-origin-secret`: `PROXY_SECRET`, which proves the request came through our proxy
+  - `x-forwarded-for`: the visitor's address, from Vercel's `x-real-ip`
+  - `accept: application/json`, so a sleeping Render doesn't answer with its HTML page
+- **Nothing under `/api` is cached by Vercel.** New projects would cache it by default when the backend allows it, so `vercel.json` turns that off
+
+## If something is wrong
+
+| What you see | Cause |
+| --- | --- |
+| The build stops and names a variable | That variable is missing or wrong |
+| Every sign-in says "Request refused." | The Vercel address and `WEB_APP_URL` on Render differ |
+| Players see "Too many attempts" straight away, or `auth_sessions.ip_address` starts with `10.` | `PROXY_SECRET` differs between Vercel and Render |
+| Everything works except duels | The backend's signing key was made with another secret. See `deployment.md`, The signing key |

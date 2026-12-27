@@ -52,9 +52,8 @@ describe('registerApiClient', () => {
     const session = await registry.getApiClient().auth.getSession();
 
     expect(session).toEqual({ success: true, data: null });
-    expect(String(fetchMock.mock.calls[0][0])).toBe(
-      'http://localhost:8080/auth/session',
-    );
+    // This site's own proxy, never the backend itself
+    expect(String(fetchMock.mock.calls[0][0])).toBe('/api/auth/session');
   });
 
   it('registers the socket duel client without connecting', async () => {
@@ -72,6 +71,24 @@ describe('registerApiClient', () => {
     expect(() => duel.disconnect()).not.toThrow();
     // No token is fetched until a duel connects
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('sends the socket straight to the backend', async () => {
+    vi.stubEnv('NEXT_PUBLIC_API_MODE', 'real');
+    vi.stubEnv('NEXT_PUBLIC_API_URL', 'https://api.example.com');
+    const createSocketDuelClient = vi.fn();
+    vi.doMock('@/lib/api/socket/duel-client', () => ({
+      createSocketDuelClient,
+    }));
+
+    const registry = await freshRegistry();
+    registry.registerApiClient();
+    vi.doUnmock('@/lib/api/socket/duel-client');
+
+    expect(createSocketDuelClient).toHaveBeenCalledExactlyOnceWith(
+      'https://api.example.com',
+      expect.any(Function),
+    );
   });
 
   it('registers once, however often it is called', async () => {

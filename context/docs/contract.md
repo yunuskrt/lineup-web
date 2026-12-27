@@ -185,6 +185,8 @@ The client draws its countdown from these. It **never decides** an expiry; at 0 
 
 Paths are suggestions. Every response body is the envelope from §2, wrapping the **Response** type.
 
+Paths are the backend's own. Since W35a the browser calls them under `/api` on the web app (`/api/auth/session`), and `src/proxy.ts` drops the prefix and passes them on. Sockets (§5) still go straight to the backend.
+
 | # | Web method | Method and path | Request | Response |
 | --- | --- | --- | --- | --- |
 | 1 | `auth.getSession` | `GET /auth/session` | — | `Session` or `null` |

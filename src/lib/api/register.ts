@@ -11,6 +11,7 @@ import { createMockApiClient } from '@/lib/api/mock/api-client';
 import { createMockDuelClient } from '@/lib/api/mock/duel-client';
 import { type DuelScenario, isDuelScenario } from '@/lib/api/mock/scenarios';
 import { createStore } from '@/lib/api/mock/store';
+import { API_PREFIX } from '@/lib/api/proxy-request';
 import { createSocketDuelClient } from '@/lib/api/socket/duel-client';
 
 export const SCENARIO_PARAM = 'scenario';
@@ -31,11 +32,12 @@ export function registerApiClient(): void {
   if (isRegistered) return;
 
   if (API_MODE === 'real') {
-    const baseUrl = apiUrl();
-    const api = createHttpApiClient(baseUrl);
+    // Read first, so a bad address stops the app
+    const socketUrl = apiUrl();
+    const api = createHttpApiClient(API_PREFIX);
     setApiClient(api);
     setDuelClient(
-      createSocketDuelClient(baseUrl, () => api.auth.getGatewayToken()),
+      createSocketDuelClient(socketUrl, () => api.auth.getGatewayToken()),
     );
     isRegistered = true;
     return;

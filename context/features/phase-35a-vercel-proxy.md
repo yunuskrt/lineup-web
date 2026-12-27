@@ -2,7 +2,7 @@
 
 ## Status
 
-Not Started
+Completed
 
 ## Goals
 
@@ -44,7 +44,7 @@ The browser talks to one site. REST goes to `/api/*` on the web app, which passe
 
 ## Decisions
 
-D1 and D3 confirmed by the user (2026-12-27). D2 to confirm at `/feature load`:
+D1 and D3 confirmed by the user (2026-12-27). D2 taken as recommended at `/feature load`, no objection:
 
 - **D1. One address variable, not two.** `todo.md` says "a separate socket URL". REST in the browser now always uses the site's own `/api`, so only the backend's origin is left to configure, and the proxy and the socket both need that same value. Proposed: keep `NEXT_PUBLIC_API_URL` for both. Two variables could point staging's sockets at production by mistake. The address isn't a secret: sockets show it to every browser anyway
 - **D2. Local dev uses the proxy too.** The same path everywhere, so what works locally works on Vercel. Local sign-ins survive: the cookie belongs to `localhost` on any port
@@ -76,5 +76,14 @@ D1 and D3 confirmed by the user (2026-12-27). D2 to confirm at `/feature load`:
   - real mode against a local backend: every REST request in the network panel goes to `localhost:3000/api`, the socket to `localhost:8080`; guest, sign-up, sign-out, sign-in, a solo run, a two-browser duel, the profile
   - `curl` to `/api` with a made-up `x-origin-secret` and `x-forwarded-for`, against a small local echo server: neither made-up value arrives
   - after a production build, a search of `.next/static` for the secret's value finds nothing
+- **Deviations recorded during implementation:**
+  - **The build guard is in `src/lib/api/config.ts`,** not its own `deploy-env.ts`. Next can't follow our `@/` imports from a second file while it loads `next.config.ts`; the guard's tests are in `config.test.ts`
+  - **The REST base is the path `/api`,** not the page's origin plus `/api`. The browser resolves it the same way, and nothing has to read `window`
+  - **The proxy also sets `host`** to the backend's own, so Render never gets Vercel's name
+  - **`targetUrl` sets the path on the backend's URL** instead of resolving it. Otherwise `/api//other-host/x` could send the secret to another host; the tests cover six such paths
+  - **`vercel.json`** uses `**`, as `*` doesn't match a branch with a slash (`feature/…`)
+  - **Added:** `coding-standards-web.md` and `mock-to-backend-map.md` describe the proxy
+  - **Added in testing:** `src/proxy.test.ts`, and tests for `isProSwitchOff`'s own call to the backend
+  - **Added in review: `vercel.json` turns off caching for `/api`** (`x-vercel-enable-rewrite-caching: 0`). Vercel projects made since April 2026 cache a proxied answer when the backend allows it. Today only `/config` does (5 minutes), but no player's answer may ever be shared. To confirm on staging in step 25: no `x-vercel-cache: HIT` on `/api`
 
 ## History

@@ -18,6 +18,8 @@ export async function isProSwitchOff(): Promise<boolean> {
   if (API_MODE === 'mock') return !MOCK_PRO_ENABLED;
   try {
     const response = await fetch(`${apiUrl()}/config`, {
+      // Else a sleeping Render may answer HTML
+      headers: { accept: 'application/json' },
       next: { revalidate: CONFIG_MAX_AGE_SECONDS },
     });
     return isSwitchOffIn(await response.json());

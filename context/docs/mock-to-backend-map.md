@@ -100,7 +100,7 @@ Web phases W33 (observability) and W34–W35 (E2E, deployment) follow once B45 i
 ## What stays in the web app
 
 - **Dev-only tooling:** `?state=`, `?scenario=`, `/dev/*` and `src/lib/dev/samples.ts`. None of it calls the backend.
-- **The mock adapter itself:** kept at W27 as the default mode, for tests and offline dev. Retiring it is W35's decision.
+- **The mock adapter itself:** kept at W27 as the default mode, for tests and offline dev. W35a keeps it, and a Vercel build refuses it.
 
 ## Watch-outs
 

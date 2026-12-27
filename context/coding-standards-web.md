@@ -25,8 +25,8 @@ Everything the app knows about the backend lives in `src/lib/api/`.
 - Those schemas are this repo's transcription of the backend contract. When the backend changes, they change here too — there is no shared package to update once.
 - **No component ever calls `fetch` directly.** A component that builds its own URL is a component that cannot be mocked, retried or re-pointed.
 - The client is defined as an **interface with two implementations**: a mock one and the real one. The mock is what the whole UI is built against before the backend exists; going live swaps the implementation and nothing else.
-- Base URL comes from `NEXT_PUBLIC_API_URL`. Never hardcoded.
-- Requests that need a session send `credentials: 'include'` — the session cookie is scoped to the shared parent domain.
+- REST goes to `/api` on this site, and `src/proxy.ts` passes it to the backend. The backend's address comes from `NEXT_PUBLIC_API_URL`, for the proxy and the duel socket. Never hardcoded.
+- Requests send `credentials: 'include'`. Through `/api` the session cookie belongs to the web app's own address.
 
 ## Data Fetching
 
@@ -94,7 +94,7 @@ Because `type Props = {}` would otherwise be rejected by `@typescript-eslint/no-
 - Server components by default.
 - Only use `'use client'` when interactivity, hooks, browser APIs, or another client-only requirement is needed.
 - Use dynamic routes for item, collection and other resource pages.
-- Route Handlers are for genuine web-only needs (OAuth callback landing, webhooks, `robots.txt`). **They are not a proxy to the backend** — a route handler that forwards a call to NestJS adds a hop, hides errors and drifts from the contract.
+- Route Handlers are for genuine web-only needs (OAuth callback landing, webhooks, `robots.txt`). **They are not a proxy to the backend** — a route handler that forwards a call to NestJS adds a hop, hides errors and drifts from the contract. `src/proxy.ts` is the one exception: it forwards every `/api` call unread, and only sets headers.
 - `/play/duel` is one route for the whole realtime session. Matchmaking, gameplay and result are phases rendered inside it. A route transition mid-duel risks tearing down the socket and the React tree holding session state.
 
 ## Styling

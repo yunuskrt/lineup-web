@@ -63,9 +63,15 @@ For later data changes, load and check them on `ingest` first, then repeat steps
   - the backend accepts one web address, exactly `WEB_APP_URL`, so Vercel's preview addresses are refused
   - a sleeping server: 25 to 31 seconds to wake, measured on staging. The answer may be a loading page instead of JSON, and today's requests give up after 10 seconds
   - a server restart during a duel: on Render the server's own message never reaches the players, so the "The duel ended while you were away" screen mentions a restart
-- [ ] 24. [me] Import the repo into Vercel as `play-lineup-staging`, set the variables W35 defines with staging's own `PROXY_SECRET`, and deploy. Its address must match staging's `WEB_APP_URL` exactly.
-- [ ] 25. [web] **Check staging:** a guest's stored `ip_address` is the visitor's own, a first visit while the server sleeps, and a server restart in the middle of a duel.
-- [ ] 26. [me] Import the repo into Vercel again as `play-lineup`, set `NEXT_PUBLIC_API_MODE=real`, the API and socket URLs as W35 defines them and production's `PROXY_SECRET`, then deploy.
+- [ ] 24. [me] Import the repo into Vercel as `play-lineup-staging`, set these variables and deploy. `hosting.md` has every setting. Its address must match staging's `WEB_APP_URL` exactly.
+  - `NEXT_PUBLIC_API_MODE=real`
+  - `NEXT_PUBLIC_API_URL=https://play-lineup-api-staging.onrender.com`
+  - `PROXY_SECRET`: staging's own value, the same as on Render
+- [ ] 25. [web] **Check staging:** a guest's stored `ip_address` is the visitor's own, a first visit while the server sleeps, a server restart in the middle of a duel, and `/api` answers never coming from Vercel's cache (no `x-vercel-cache: HIT`).
+- [ ] 26. [me] Import the repo into Vercel again as `play-lineup`, set these variables, then deploy.
+  - `NEXT_PUBLIC_API_MODE=real`
+  - `NEXT_PUBLIC_API_URL=https://play-lineup-api.onrender.com`
+  - `PROXY_SECRET`: production's own value, the same as on Render
 - [ ] 27. [me] Check that `WEB_APP_URL` on Render's production service matches the Vercel address exactly.
 
 ## F. Check the real URL

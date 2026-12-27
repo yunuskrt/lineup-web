@@ -129,3 +129,4 @@ Not Started
 - Fix Conventions J: ui, dev and app pages on the template, no splits.
 - Fix Audit F.1: HEADSHOT_SIZE moved to pitch/styles.ts.
 - Fix Play Steps C: pick to advance, room code on step 1, pinned actions.
+- W35a Vercel Proxy: /api to Render, secret header, build guard, no cache.

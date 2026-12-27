@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { resolveApiUrl } from '@/lib/api/config';
+import { assertDeployEnv, resolveApiUrl } from '@/lib/api/config';
 
 describe('resolveApiUrl', () => {
   it('accepts an http(s) origin', () => {
@@ -124,5 +124,54 @@ describe('MOCK_PRO_ENABLED', () => {
     vi.stubEnv('NEXT_PUBLIC_MOCK_PRO_ENABLED', 'true');
     const { MOCK_PRO_ENABLED } = await import('@/lib/api/config');
     expect(MOCK_PRO_ENABLED).toBe(true);
+  });
+});
+
+const GOOD_DEPLOY = {
+  VERCEL: '1',
+  NEXT_PUBLIC_API_MODE: 'real',
+  NEXT_PUBLIC_API_URL: 'https://api.example.com',
+  PROXY_SECRET: 's'.repeat(32),
+};
+
+describe('assertDeployEnv', () => {
+  it('accepts a complete deploy', () => {
+    expect(() => assertDeployEnv(GOOD_DEPLOY)).not.toThrow();
+  });
+
+  it.each([
+    ['NEXT_PUBLIC_API_MODE', undefined],
+    ['NEXT_PUBLIC_API_MODE', 'mock'],
+    ['NEXT_PUBLIC_API_MODE', 'Real'],
+    ['NEXT_PUBLIC_API_URL', undefined],
+    ['NEXT_PUBLIC_API_URL', 'https://api.example.com/'],
+    ['NEXT_PUBLIC_API_URL', 'http://api.example.com'],
+    ['NEXT_PUBLIC_API_URL', 'http://localhost:8080'],
+    ['PROXY_SECRET', undefined],
+    ['PROXY_SECRET', ''],
+    ['PROXY_SECRET', 's'.repeat(31)],
+  ])('stops the build when %s is %s', (name, value) => {
+    expect(() => assertDeployEnv({ ...GOOD_DEPLOY, [name]: value })).toThrow(
+      name,
+    );
+  });
+
+  it('never puts the secret in the error', () => {
+    const PROXY_SECRET = 'too-short-secret-x9';
+    let message = '';
+    try {
+      assertDeployEnv({ ...GOOD_DEPLOY, PROXY_SECRET });
+    } catch (error) {
+      message = String(error);
+    }
+    expect(message).toContain('PROXY_SECRET');
+    expect(message).not.toContain(PROXY_SECRET);
+  });
+
+  it('leaves a local build alone, mock included', () => {
+    expect(() => assertDeployEnv({})).not.toThrow();
+    expect(() =>
+      assertDeployEnv({ NEXT_PUBLIC_API_MODE: 'mock' }),
+    ).not.toThrow();
   });
 });

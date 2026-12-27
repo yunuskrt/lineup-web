@@ -65,6 +65,19 @@ describe('createTransport', () => {
     expect(init.body).toBe('{"email":"a@b.co"}');
   });
 
+  it('keeps a base that is a path on this site', async () => {
+    const requestHere = createTransport('/api');
+    respondWith('{"success":true,"data":{"name":"a"}}');
+    await requestHere('GET', '/profile', dataSchema);
+    expect(lastCall().url).toBe('/api/profile');
+
+    respondWith('{"success":true,"data":{"name":"a"}}');
+    await requestHere('GET', '/catalog/matches', dataSchema, {
+      query: { q: 'inter & milan', club: null },
+    });
+    expect(lastCall().url).toBe('/api/catalog/matches?q=inter+%26+milan');
+  });
+
   it('skips null and undefined query values', async () => {
     respondWith('{"success":true,"data":{"name":"a"}}');
     await request('GET', '/profile/history', dataSchema, {

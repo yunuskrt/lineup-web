@@ -36,14 +36,16 @@ export type Transport = <S extends z.ZodType>(
   options?: RequestOptions,
 ) => Promise<ApiResult<z.output<S>>>;
 
+// A string: the base may be a path on this site
 function urlOf(baseUrl: string, path: string, query: RequestOptions['query']) {
-  const url = new URL(path, baseUrl);
+  const params = new URLSearchParams();
   for (const [key, value] of Object.entries(query ?? {})) {
     if (value !== null && value !== undefined) {
-      url.searchParams.set(key, String(value));
+      params.set(key, String(value));
     }
   }
-  return url;
+  const search = params.toString();
+  return `${baseUrl}${path}${search ? `?${search}` : ''}`;
 }
 
 function initOf(
@@ -54,7 +56,6 @@ function initOf(
   const hasBody = body !== undefined;
   return {
     method,
-    // Sends the session cookie cross-origin
     credentials: 'include',
     cache,
     headers: hasBody ? { 'Content-Type': 'application/json' } : undefined,

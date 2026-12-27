@@ -37,7 +37,7 @@ export function resolveApiUrl(
   isProduction: boolean,
 ): string {
   if (!raw) {
-    throw new Error(`${API_URL_VAR} is missing. Set it in .env.local.`);
+    throw new Error(`${API_URL_VAR} is missing. See .env.example.`);
   }
 
   const parsed = apiUrlSchema.safeParse(raw);
@@ -65,4 +65,30 @@ export function apiUrl(): string {
     process.env.NEXT_PUBLIC_API_URL,
     process.env.NODE_ENV === 'production',
   );
+}
+
+// The backend's own minimum
+const PROXY_SECRET_MIN_LENGTH = 32;
+
+type DeployEnv = Record<string, string | undefined>;
+
+// Names a variable, never its value: build logs are kept
+export function assertDeployEnv(env: DeployEnv): void {
+  // Set by Vercel; a local build may use the mock
+  if (env.VERCEL !== '1') return;
+
+  if (env.NEXT_PUBLIC_API_MODE !== 'real') {
+    throw new Error('NEXT_PUBLIC_API_MODE must be "real" on Vercel.');
+  }
+
+  const url = resolveApiUrl(env.NEXT_PUBLIC_API_URL, true);
+  if (!url.startsWith('https://')) {
+    throw new Error('NEXT_PUBLIC_API_URL must use https on Vercel.');
+  }
+
+  if ((env.PROXY_SECRET?.length ?? 0) < PROXY_SECRET_MIN_LENGTH) {
+    throw new Error(
+      `PROXY_SECRET must be set, with ${PROXY_SECRET_MIN_LENGTH} characters or more.`,
+    );
+  }
 }
