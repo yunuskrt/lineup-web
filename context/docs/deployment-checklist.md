@@ -108,10 +108,25 @@ For later data changes, load and check them on `ingest` first, then repeat steps
   - privacy page, Sentry for the web: the browser sends its own reports, with the error's class, our file and line, and the page. The request itself shows Sentry the browser's name and version and the IP address, which it is told not to store
   - privacy page, Vercel: counts page views with the page, the site they came from, rough location, browser, system and device type. No cookies, and a visitor's hash is dropped after 24 hours
 - [x] 37. [web] W34 E2E tests, run on staging. Never run them against `production`.
-- [ ] 37b. [me] **READMEs:** rewrite the `README.md` of `lineup-web`, `lineup-backend`, `lineup-scraper` and `lineup-mobile`. The web and backend ones include their live addresses, from steps 26 and 20.
+- [x] 37b. [me] **READMEs:** rewrite the `README.md` of `lineup-web`, `lineup-backend`, `lineup-scraper` and `lineup-mobile`. The web and backend ones include their live addresses, from steps 26 and 20.
 - [ ] 37c. [me] **Clear the test data from production,** before anyone else has the link: later, the same script would delete real visitors too.
   - delete your test account with the app's own Delete account, which also tests it
   - then remove the guests and their games with a script, written after step 33 and tried on staging first
   - Delete account keeps the account's duels, without a name, so the script must remove those too
   - users and their games only. Never matches, players, clubs, competitions or images
 - [ ] 38. [me] Check that production on Render runs the newest backend code (README changes don't matter), then share the link.
+
+## H. Remove staging
+
+Only after step 38: step 37c tries its script on staging first. From then on there is no practice copy: every push to the web's `main` goes straight to the live site, so test on your computer before pushing.
+
+- [ ] 39. [web] **Stop using staging,** before its address is gone. Once deleted, someone else may be able to take the name `play-lineup-staging`.
+  - the E2E tests run on `http://localhost:3000` by default, and refuse the staging address. Run the whole suite there once, against a local backend with `PRO_ENABLED=false`
+  - remove staging from `README.md` (Testing), `CLAUDE.md`, `e2e.md` and `hosting.md`
+- [ ] 40. [me] **Delete staging,** in this order. Read the name twice before each delete: production's names differ only by the missing `-staging`.
+  - Vercel: the project `play-lineup-staging`. Keep `play-lineup`
+  - Render: the service `play-lineup-api-staging`. Keep `play-lineup-api`
+  - Neon: the branch `staging`, which only that service used. Keep `production`, `ingest` and `dev`
+  - Sentry: delete nothing, production uses the same two projects
+  - then open the live site and play one solo run and one duel
+- [ ] 41. [backend] Remove staging from `context/docs/deployment.md`, and write there how a change is tested before production without it.
