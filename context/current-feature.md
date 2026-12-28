@@ -138,3 +138,4 @@ Not Started
 - W33b2 Launch Pages: /privacy, /credits, icon, link preview, noindex.
 - W34a E2E Base: Playwright on staging, site, accounts, solo, archive.
 - W34b E2E Duels: two browsers, all endings, rooms, queue, lost network.
+- Fix E2E Local: tests run on localhost, staging out of the guides.

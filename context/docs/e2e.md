@@ -1,6 +1,19 @@
 # E2E tests
 
-The tests play the real app on **staging** in a robot browser: the site, accounts, solo runs, the archive and duels. They never run on production.
+The tests play the real app **on this computer** in a robot browser: the site, accounts, solo runs, the archive and duels. They never run on the live site.
+
+## Get ready
+
+The tests need the web app on port 3000 in `real` mode, and the backend on port 8080 with real matches.
+
+1. In `lineup-backend/.env`, change three things:
+   - `DATABASE_URL`: use the `ingest` line. `dev` only has made-up matches, and the duel tests look for real Euro ones
+   - `PRO_ENABLED=false`: the tests learn a line-up through a practice run, and the duels create rooms
+   - put `#` before `RESEND_API_KEY`, so test sign-ups send no email
+2. In `lineup-backend`, run `npm run db:deploy` to bring `ingest` up to date, then `npm run start`
+3. In `lineup-web`, run `npm run dev`
+
+`RATE_LIMITS_ENABLED` must be `false` too. Put the three lines back afterwards.
 
 ## Run them
 
@@ -8,9 +21,9 @@ The tests play the real app on **staging** in a robot browser: the site, account
 npm run e2e
 ```
 
-It takes about two minutes. If the server is asleep, the first step (`wake`) waits for it, up to 90 seconds.
+Run them **before every push that changes the app**: a push goes straight to the live site. GitHub doesn't run them.
 
-Run them **before a release, and after a push** once Vercel and Render have finished deploying. GitHub doesn't run them.
+`npm run dev` builds each page on its first visit, so a first run can time out. Run it again.
 
 | To do this | Run |
 | --- | --- |
@@ -19,14 +32,9 @@ Run them **before a release, and after a push** once Vercel and Render have fini
 | One test, by its name | `npm run e2e -- -g "perfect clear"` |
 | Only the computer, or only the phone | `npm run e2e -- --project=desktop` or `--project=phone` |
 | Watch the browser | `npm run e2e -- --headed --workers=1` |
-| Another address | `E2E_URL=http://localhost:3000 npm run e2e` |
+| Another port | `E2E_URL=http://localhost:3100 npm run e2e` |
 
-Only staging and `http://localhost` are allowed. Any other address stops the run before a browser opens. The list is in `e2e/support/target.ts`.
-
-On your computer:
-
-- The solo, archive and duel tests need a backend with `PRO_ENABLED=false`: they learn a line-up through a practice run, and the duels create rooms.
-- `npm run dev` builds each page on its first visit, so a first run can time out. Run it again.
+Only `http://localhost` is allowed. Any other address stops the run before a browser opens. The check is in `e2e/support/target.ts`.
 
 ## How the duels work
 
@@ -36,7 +44,7 @@ One test plays both sides, in two browsers with a guest each. On the phone proje
 - **The turn, the lives and the result** are always read from the screens.
 - **Most duels start in a private room.** Only `queue.spec.ts` uses Find an opponent, because the queue pairs with whoever is waiting. Its tests run one after the other.
 - **Don't run the suite twice at the same time:** the two queue tests could be paired with each other.
-- **A lost connection:** `connection.ts` closes the socket and puts the browser offline. On Render the other player sees it up to 10 seconds later, so the tests wait for it and never count on when it comes.
+- **A lost connection:** `connection.ts` closes the socket and puts the browser offline. The other player sees it at once on this computer, and up to 10 seconds later on Render, so the tests wait for it and never count on when it comes.
 
 ## Read a failure
 
@@ -46,12 +54,12 @@ One test plays both sides, in two browsers with a guest each. On the phone proje
 | It says | It means |
 | --- | --- |
 | `flaky` | Failed once, passed the second time. Not a pass: open the trace |
-| `the server is awake` failed | Staging didn't answer in 90 seconds. Look at Render |
+| `the server is awake` failed | The backend didn't answer in 90 seconds. Is it running on port 8080? |
 | `doesn't match the contract: …` | The backend's answer has changed. The fields are named |
 | `503 from /api/…` | The server failed during the test, even if the page looked fine |
 | `Uncaught in the page: …` | The page's own code crashed |
-| `A stranger was in the queue: …` | A real visitor, or a second run, was looking for an opponent. Not a bug: run it again |
-| `Only 0 Euro teams have a single match` | The pool has changed. `lonelyMatches` in `squad.ts` needs another way to find one match |
+| `A stranger was in the queue: …` | Another tab, or a second run, was looking for an opponent. Not a bug: run it again |
+| `Only 0 Euro teams have a single match` | The backend uses `dev`, not `ingest`. If it does use `ingest`, the pool has changed: `lonelyMatches` in `squad.ts` needs another way to find one match |
 | `these tests need PRO_ENABLED=false` | The Pro switch is on for that server |
 
 Reports and traces hold the test players' passwords, so git ignores them. Don't send them to anyone.
@@ -62,9 +70,7 @@ No players, normally. Each test makes its own and deletes them at the end, also 
 
 **The duels stay**, without names: deleting a player keeps them on purpose. One run leaves about a dozen.
 
-If you stop a run with Ctrl+C, a player can stay on staging: a guest, or an account named `e2e-…`. It harms nothing.
-
-The visits are counted in staging's Vercel numbers.
+If you stop a run with Ctrl+C, a player can stay in the database: a guest, or an account named `e2e-…`. It harms nothing.
 
 ## Add a test
 

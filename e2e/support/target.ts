@@ -1,4 +1,4 @@
-export const STAGING_URL = 'https://play-lineup-staging.vercel.app';
+export const LOCAL_URL = 'http://localhost:3000';
 
 function originOf(address: string): URL | null {
   try {
@@ -8,15 +8,16 @@ function originOf(address: string): URL | null {
   }
 }
 
-// A list of what's allowed: a new address is refused by default
+// Only this computer: the live site is never tested
 export function targetOf(address: string | undefined): string {
-  if (!address) return STAGING_URL;
+  if (!address) return LOCAL_URL;
 
   const url = originOf(address);
-  const isLocal = url?.protocol === 'http:' && url.hostname === 'localhost';
-  if (url && (url.origin === STAGING_URL || isLocal)) return url.origin;
+  if (url?.protocol === 'http:' && url.hostname === 'localhost') {
+    return url.origin;
+  }
 
   throw new Error(
-    `E2E tests run on ${STAGING_URL} or http://localhost only, not on "${address}".`,
+    `E2E tests run on http://localhost only, not on "${address}".`,
   );
 }

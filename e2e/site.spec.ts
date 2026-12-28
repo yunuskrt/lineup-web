@@ -1,4 +1,3 @@
-import { STAGING_URL } from '@/e2e/support/target';
 import { expect, test } from '@/e2e/support/test';
 
 test.describe('the site', { tag: '@phone' }, () => {
@@ -43,17 +42,5 @@ test.describe('the site', { tag: '@phone' }, () => {
     const picture = await page.request.get(address ?? '');
     expect(picture.status()).toBe(200);
     expect(picture.headers()['content-type']).toBe('image/png');
-  });
-
-  test('search engines are asked to stay away from staging', async ({
-    page,
-    baseURL,
-  }) => {
-    test.skip(baseURL !== STAGING_URL, 'Only staging is hidden');
-    await page.goto('/');
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
-      'content',
-      'noindex, nofollow',
-    );
   });
 });

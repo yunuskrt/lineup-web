@@ -94,7 +94,7 @@ npm run e2e     # end-to-end tests (Playwright)
 ```
 
 - **Unit testing:** more than 1,800 tests cover the API clients, reducers, validation and utilities.
-- **End-to-end testing:** Playwright drives two browsers through full duels, including a phone against a desktop. By default it runs against the staging site, not your local app.
+- **End-to-end testing:** Playwright drives two browsers through full duels, including a phone against a desktop. It runs against your local app and needs the real backend with real match data.
 
 ## Project Structure
 
