@@ -124,10 +124,10 @@ Only after step 38: step 37c tries its script on staging first. From then on the
   - the E2E tests run on `http://localhost:3000` by default, and refuse the staging address. Run the whole suite there once, against a local backend with `PRO_ENABLED=false`
   - remove staging from `README.md` (Testing), `CLAUDE.md`, `e2e.md` and `hosting.md`
   - done 2026-12-28: 32 of 32 passed on `ingest`. The app still accepts `staging` as a Sentry environment, or the staging project's builds would fail until step 40
-- [ ] 40. [me] **Delete staging,** in this order. Read the name twice before each delete: production's names differ only by the missing `-staging`.
+- [x] 40. [me] **Delete staging,** in this order. Read the name twice before each delete: production's names differ only by the missing `-staging`.
   - Vercel: the project `play-lineup-staging`. Keep `play-lineup`
   - Render: the service `play-lineup-api-staging`. Keep `play-lineup-api`
   - Neon: the branch `staging`, which only that service used. Keep `production`, `ingest` and `dev`
   - Sentry: delete nothing, production uses the same two projects
   - then open the live site and play one solo run and one duel
-- [ ] 41. [backend] Remove staging from `context/docs/deployment.md`, and write there how a change is tested before production without it.
+- [x] 41. [backend] Remove staging from `context/docs/deployment.md`, and write there how a change is tested before production without it.
