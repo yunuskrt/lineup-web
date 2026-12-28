@@ -107,7 +107,7 @@ For later data changes, load and check them on `ingest` first, then repeat steps
   - privacy page, Sentry: gets the backend's error reports, without the error's text or any player data
   - privacy page, Sentry for the web: the browser sends its own reports, with the error's class, our file and line, and the page. The request itself shows Sentry the browser's name and version and the IP address, which it is told not to store
   - privacy page, Vercel: counts page views with the page, the site they came from, rough location, browser, system and device type. No cookies, and a visitor's hash is dropped after 24 hours
-- [ ] 37. [web] W34 E2E tests, run on staging. Never run them against `production`.
+- [x] 37. [web] W34 E2E tests, run on staging. Never run them against `production`.
 - [ ] 37b. [me] **READMEs:** rewrite the `README.md` of `lineup-web`, `lineup-backend`, `lineup-scraper` and `lineup-mobile`. The web and backend ones include their live addresses, from steps 26 and 20.
 - [ ] 37c. [me] **Clear the test data from production,** before anyone else has the link: later, the same script would delete real visitors too.
   - delete your test account with the app's own Delete account, which also tests it

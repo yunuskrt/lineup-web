@@ -51,7 +51,7 @@ This todo file is for developer-side use. It is also only generated for the web 
 - [x] **Phase W35 — Deployment**: Vercel without a custom domain: `/api` rewrite to the backend, a separate socket URL, and a production build that refuses mock mode. → needs B45
 - [x] **Phase W33 — Observability**: Sentry, error boundaries and gameplay analytics events.
 - [x] **Phase W33b — Launch Basics**: Account deletion screen, privacy page, credits, favicon and link preview image. → needs B44b
-- [ ] **Phase W34 — E2E Suite**: Playwright flows on staging, including a two-browser-context duel. → needs B45, W35
+- [x] **Phase W34 — E2E Suite**: Playwright flows on staging, including a two-browser-context duel. → needs B45, W35
 
 ---
 
