@@ -2,7 +2,7 @@
 
 ## Status
 
-Not Started
+Completed
 
 ## Goals
 
@@ -80,8 +80,24 @@ Check first that the app sees this as a network drop (`dropped`), as in W31b.
   - the turn, the lives and the result are read from the screens. The test never works them out itself
   - three lives take at least 45 s of real clock. Only one test waits for all three
 - **What a run leaves on staging:** the duels, without names. Deleting a player keeps them on purpose (B44b)
+- **Learned in W34a** (added at load, 2026-12-28):
+  - the tests run four at a time, so the queue tests must run one after the other, or they would be paired with each other
+  - `test.ts` watches one browser for crashes and deletes one player. Both must cover the second browser too
+  - `visitor`, `scout`, `learnXi` and `removePlayer` are there to build on
 - **Verification:**
   1. The whole suite passes three times in a row, with no flaky test. Aim for under 4 minutes, and record the time
   2. **Each test is seen failing once**
   3. `npm run lint`, `npx tsc --noEmit`, `npm test`, `npm run build`
   4. Then checklist step 37 and W34 in `todo.md` are ticked, when the user says so
+
+**Deviations recorded during implementation**
+
+- **`lonelyMatches(api, count)`, not `lonelyMatch()`:** the queue test needs two different matches. The XIs are learned by `startDuel`, so tests that need no names don't wait for them
+- **Two fixtures in `test.ts`:** `host` is a guest in the test's own browser, and `newRival()` opens another with its own guest, crash watch and clean-up. The rival is always desktop Chromium, on the phone project too
+- **`messages.ts`, a new helper:** the message recorder moved out of `solo.spec.ts`, and now also hears the socket
+- **"Cut off for about 5 s" is not a fixed time.** On staging the other player sees the loss only at the server's next ping, up to 10 s later, even when a tab is closed. On localhost it takes 32 ms, so Render's network holds the closed connection back. The tests wait for it, and play on in the next full turn. A forfeit can therefore take 30 s instead of 20 s on Render: not a web bug, and nothing was changed for it
+- **The player who stays names someone while the other is away,** and the other finds that name after coming back. This proves the catch-up, not only the return
+- **The link test copies the link with the real button** and opens what was copied
+- **Unit tests** for `lonelyMatches`, `messages.ts` and the start link (8). 20 faults planted in the helpers, plus one that changes nothing: the unit tests catch 19, and a wrong API address stops the first browser test
+- **Found in review:** the "Shared rules" test never looked at the clock, so one that restarts on a wrong name could pass. It now counts the server's two messages that start a clock. The Cancel test didn't check the years. One failed clean-up left the other rivals on staging. All fixed, and seen failing on those faults
+- **Verified on staging** (2026-12-28): three passes in a row, 34 of 34, none flaky, 121, 121 and 120 s. All 15 new runs seen failing on a planted fault, most by changing the server's messages on their way to the page. Also seen: a crash in the second browser, a wrong name that costs a life, the stranger's message, and players removed after a test that died offline

@@ -1,40 +1,10 @@
-import type { BrowserContext } from '@playwright/test';
-import { gameOf } from '@/e2e/support/game';
+import { gameOf, ROUND_WAIT } from '@/e2e/support/game';
+import { namedIn, recordMessages } from '@/e2e/support/messages';
 import { learnXi, newestMatch } from '@/e2e/support/squad';
 import { expect, test } from '@/e2e/support/test';
 import { soloGuessResponseSchema } from '@/lib/api/schemas/solo';
 import type { RevealedPlayer } from '@/types/player';
 import type { SoloSession } from '@/types/solo';
-
-const DIRECTORY_PATH = '/api/catalog/players';
-// Files of the build are the same for every match
-const READ_TYPES = ['document', 'fetch', 'xhr'];
-// 15 s a round, and time for the server's answer
-const ROUND_WAIT = { timeout: 25_000 };
-
-type Answer = { path: string; text: Promise<string> };
-
-function recordAnswers(context: BrowserContext): Answer[] {
-  const answers: Answer[] = [];
-  context.on('response', (response) => {
-    const path = new URL(response.url()).pathname;
-    if (path === DIRECTORY_PATH) return;
-    if (!READ_TYPES.includes(response.request().resourceType())) return;
-    answers.push({ path, text: response.text() });
-  });
-  return answers;
-}
-
-async function pathsNaming(answers: Answer[], player: RevealedPlayer) {
-  const texts = await Promise.all(answers.map(({ text }) => text));
-  return answers
-    .filter(
-      (_, index) =>
-        texts[index].includes(player.name) ||
-        texts[index].includes(player.directoryKey),
-    )
-    .map(({ path }) => path);
-}
 
 test(
   'naming all eleven is a perfect clear, kept on the profile',
@@ -151,18 +121,17 @@ test('the clock alone ends a run, and the full XI can be revealed', async ({
 
 test('no answer from the server gives away a player not yet named', async ({
   page,
-  context,
   guest,
   scout,
 }) => {
   const match = await newestMatch(guest.api);
   const xi = await learnXi(scout, match.id);
-  const answers = recordAnswers(context);
+  const answers = recordMessages(page);
   const game = gameOf(page);
 
   async function expectSecret(unnamed: RevealedPlayer[]) {
     for (const player of unnamed) {
-      expect(await pathsNaming(answers, player), player.name).toEqual([]);
+      expect(await namedIn(answers, player), player.name).toEqual([]);
     }
   }
 
@@ -170,13 +139,13 @@ test('no answer from the server gives away a player not yet named', async ({
   await game.sideButton(match.home, 'home').click();
   // Live only once the side's answer is in
   await expect(game.input).toBeEditable();
-  expect(answers.some(({ path }) => path.endsWith('/side'))).toBe(true);
+  expect(answers.some(({ source }) => source.endsWith('/side'))).toBe(true);
   await expectSecret(xi);
 
   for (const index of [0, 1, 2]) {
     await game.nameNewPlayer(xi[index].name);
     // Proves the search below would see a name
-    expect(await pathsNaming(answers, xi[index])).not.toEqual([]);
+    expect(await namedIn(answers, xi[index])).not.toEqual([]);
     await expectSecret(xi.slice(index + 1));
   }
 });

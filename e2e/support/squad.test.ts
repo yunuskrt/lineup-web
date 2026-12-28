@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { Api } from '@/e2e/support/api';
-import { learnXi, newestMatch } from '@/e2e/support/squad';
+import { learnXi, lonelyMatches, newestMatch } from '@/e2e/support/squad';
 
 const XI = Array.from({ length: 11 }, (_, slot) => ({ name: `P${slot}` }));
 
@@ -36,6 +36,90 @@ describe('newestMatch', () => {
   it('says so when the archive is empty', async () => {
     const { api } = fakeApi({ matches: ok({ entries: [] }) });
     await expect(newestMatch(api)).rejects.toThrow('The archive is empty.');
+  });
+});
+
+describe('lonelyMatches', () => {
+  const EURO = { id: 'euro', kind: 'euro', seasonStarts: [2000, 2004] };
+  const match = (id: string, home: string, away: string) => ({
+    id,
+    home: { id: home },
+    away: { id: away },
+  });
+  type Page = { entries: unknown[]; nextCursor: string | null };
+
+  function poolOf(
+    pages: Record<number, Page>,
+    competitions: unknown[] = [EURO],
+  ) {
+    const matches = vi.fn(async ({ from }: { from: number }) =>
+      ok(pages[from]),
+    );
+    const api = {
+      filterOptions: async () => ok({ competitions }),
+      matches,
+    };
+    return { api: api as unknown as Api, matches };
+  }
+
+  const EURO_2000 = {
+    entries: [
+      match('m1', 'france', 'spain'),
+      match('m2', 'france', 'italy'),
+      match('m3', 'italy', 'turkey'),
+    ],
+    nextCursor: null,
+  };
+  const EURO_2004 = {
+    entries: [match('m4', 'greece', 'latvia')],
+    nextCursor: null,
+  };
+
+  it('finds a team with one match, and the filters that leave it', async () => {
+    const { api, matches } = poolOf({ 2000: EURO_2000 });
+    const [first, second] = await lonelyMatches(api, 2);
+    expect(first).toMatchObject({
+      match: { id: 'm1' },
+      team: { id: 'spain' },
+      filters: {
+        competitionIds: ['euro'],
+        clubIds: ['spain'],
+        era: { from: 2000, to: 2000 },
+      },
+    });
+    expect(second).toMatchObject({
+      match: { id: 'm3' },
+      team: { id: 'turkey' },
+    });
+    expect(matches).toHaveBeenCalledTimes(1);
+    // A whole Euro fits on the largest page only
+    expect(matches).toHaveBeenCalledWith(
+      expect.objectContaining({ limit: 50 }),
+    );
+  });
+
+  it('gives no more than it was asked for', async () => {
+    const { api } = poolOf({ 2000: EURO_2000 });
+    expect(await lonelyMatches(api, 1)).toHaveLength(1);
+  });
+
+  it('gives a match once, even if both teams have no other', async () => {
+    const { api } = poolOf({ 2000: EURO_2004, 2004: EURO_2004 });
+    await expect(lonelyMatches(api, 2)).rejects.toThrow('Only 1 Euro teams');
+  });
+
+  it('skips a Euro whose list is not complete', async () => {
+    const { api } = poolOf({
+      2000: { ...EURO_2000, nextCursor: 'more' },
+      2004: EURO_2004,
+    });
+    const [found] = await lonelyMatches(api, 1);
+    expect(found.match.id).toBe('m4');
+  });
+
+  it('says so when the pool has no Euro', async () => {
+    const { api } = poolOf({}, [{ ...EURO, kind: 'league' }]);
+    await expect(lonelyMatches(api, 1)).rejects.toThrow('Only 0 Euro teams');
   });
 });
 

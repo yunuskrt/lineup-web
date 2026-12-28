@@ -2,7 +2,10 @@ import type { APIRequestContext } from '@playwright/test';
 import { z } from 'zod';
 import { targetOf } from '@/e2e/support/target';
 import { sessionSchema } from '@/lib/api/schemas/auth';
-import { archivePageSchema } from '@/lib/api/schemas/catalog';
+import {
+  archivePageSchema,
+  filterOptionsSchema,
+} from '@/lib/api/schemas/catalog';
 import { apiResultSchema } from '@/lib/api/schemas/result';
 import {
   soloMatchOfferSchema,
@@ -57,6 +60,8 @@ export function apiOf(request: APIRequestContext) {
       call('POST', '/auth/sign-in', sessionSchema, { data }),
     deleteAccount: (password?: string) =>
       call('POST', '/auth/delete-account', z.null(), { data: { password } }),
+    filterOptions: () =>
+      call('GET', '/catalog/filter-options', filterOptionsSchema),
     matches: (params: ArchiveQuery) =>
       call('GET', '/catalog/matches', archivePageSchema, { params }),
     startSolo: (data: SoloStartRequest) =>
